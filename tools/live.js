@@ -89,7 +89,7 @@
     var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Snowfall bars in inches per eight hour period with a dashed chance of precipitation line">' + grid(ticks) + bars + '<path class="ln-dash" d="' + smooth(line) + '"/></svg>';
     return block('Snow and precipitation', '<span>' + dot('d-grey') + 'Snowfall per period (in)</span><span>' + sw('ln-dash') + 'Chance of precip (0 to 100%)</span>',
       [[d.stats.peakPop + '%', 'Peak chance']], svg, ticks, d.dayLabels,
-      '<p class="sub">Liquid precip, 72h: ' + fmt(d.stats.liquid72) + ' in (rain plus melted snow)</p>', ' rg');
+      '', ' rg');
   }
   function windChart(d) {
     var mx = Math.max.apply(null, d.hours.map(function (h) { return h.gustMph || 0; }));

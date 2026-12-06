@@ -639,14 +639,6 @@ a.rd:active { background: var(--well); }
   var NWAC = { n: 'NWAC, Mt. Hood Meadows Blue station', u: 'https://nwac.us/weather/stations/mt-hood-meadows', l: 'Open NWAC station' };
   var grid = 'Hourly grid forecast for the base area (45.33 N, 121.67 W), adjusted to 5,380 ft. ';
   var T = {
-    now: [NOAA, 'Now', grid + 'This is the forecast value for the current hour.'],
-    wind: [NOAA, 'Wind', grid + 'Sustained wind for the current hour.'],
-    gust: [NOAA, 'Gusts', grid + 'Wind gust for the current hour.'],
-    feel: [NOAA, 'Feels like', grid + 'NOAA apparent temperature (wind chill) for the current hour.'],
-    High: [NOAA, 'High', grid + 'Warmest air temperature in the next 72 hours.'],
-    Low: [NOAA, 'Low', grid + 'Coldest air temperature in the next 72 hours.'],
-    'Peak chance': [NOAA, 'Peak chance', grid + 'Highest chance of precipitation in the next 72 hours.'],
-    'Peak gust': [NOAA, 'Peak gust', grid + 'Strongest wind gust in the next 72 hours.'],
     'Temp-Forecast': [NOAA, 'Temp, forecast', grid + 'Air temperature for the current hour.'],
     'Precip-Forecast': [NOAA, 'Precip, forecast', grid + 'Liquid precipitation (rain plus melted snow) expected in the next 6 hours.'],
     'Wind-Forecast': [NOAA, 'Wind, forecast', grid + 'Sustained wind for the current hour.'],
@@ -671,9 +663,6 @@ a.rd:active { background: var(--well); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('open')) close(); });
   // Which source key does this element belong to?
   function keyFor(t) {
-    var n = t.closest('.stat .num'); if (n) { var c = n.parentNode.querySelector('.cap'); return c && c.textContent.trim(); }
-    if (t.closest('.now-temp')) return 'now';
-    var v = t.closest('.facts .v'); if (v) { var k = v.parentNode.querySelector('.k').textContent.trim(); return k === 'Wind' ? 'wind' : k === 'Gusts' ? 'gust' : 'feel'; }
     var cell = t.closest('.cmp > div');
     if (cell && !cell.classList.contains('th') && !cell.classList.contains('m')) {
       var kids = [].slice.call(cell.parentNode.children), i = kids.indexOf(cell), col = i % 4;
@@ -682,7 +671,7 @@ a.rd:active { background: var(--well); }
     return null;
   }
   function mark() {
-    [].forEach.call(document.querySelectorAll('.stat .num, .now-temp, .facts .v, .cmp > div'), function (el) {
+    [].forEach.call(document.querySelectorAll('.cmp > div'), function (el) {
       var k = keyFor(el); var ok = k && T[k] && !(el.classList.contains('na') || /^n\/a/.test(el.textContent.trim()));
       el.classList.toggle('src-t', !!ok);
       if (ok) { el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', el.textContent.trim() + ', show data source'); }
@@ -791,7 +780,7 @@ a.rd:active { background: var(--well); }
     var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Snowfall bars in inches per eight hour period with a dashed chance of precipitation line">' + grid(ticks) + bars + '<path class="ln-dash" d="' + smooth(line) + '"/></svg>';
     return block('Snow and precipitation', '<span>' + dot('d-grey') + 'Snowfall per period (in)</span><span>' + sw('ln-dash') + 'Chance of precip (0 to 100%)</span>',
       [[d.stats.peakPop + '%', 'Peak chance']], svg, ticks, d.dayLabels,
-      '<p class="sub">Liquid precip, 72h: ' + fmt(d.stats.liquid72) + ' in (rain plus melted snow)</p>', ' rg');
+      '', ' rg');
   }
   function windChart(d) {
     var mx = Math.max.apply(null, d.hours.map(function (h) { return h.gustMph || 0; }));
