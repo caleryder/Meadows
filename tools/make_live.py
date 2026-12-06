@@ -41,7 +41,6 @@ html = re.sub(r'<div class="cmp">.*?</div>\n</section>', '<div class="cmp" id="c
 sub('Updated 7:05 AM', 'Updated <span id="upd-t">…</span>')
 for old, i in (('Page', 'u-page'), ('Conditions', 'u-cond'), ('Forecast', 'u-fc'), ('Observed', 'u-obs')):
     html = re.sub(r'(<div class="spr-k">%s</div>.*?<div class="spr-v")>[^<]*</div>' % old, r'\1 id="%s">…</div>' % i, html, count=1, flags=re.S)
-sub('Forecast vs observed (SNOTEL, 5,380 ft)', 'Forecast vs observed (SNOTEL)')
 # split flap needs to re-run when live numbers arrive
 sub('window.__sfReplay = function () {', 'window.__sfRefresh = function () { if (on) { disable(); enable(); } };\n    window.__sfReplay = function () {')
 # live script goes last
