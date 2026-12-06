@@ -1,0 +1,132 @@
+/* Live data: fetches /api/conditions and draws the numbers, charts and table. */
+(function () {
+  var K = 1.5, H = 120 * K, W = 340, COL = W / 3;
+  var ICON = __ICONS__;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function nice(max, steps) { for (var i = 0; i < steps.length; i++) if (steps[i] * 4 >= max) return steps[i]; return Math.ceil(max / 4 / 10) * 10; }
+  function fmt(n) { return (Math.round(n * 10) / 10).toString(); }
+  function tm(iso) { return iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) : 'n/a'; }
+
+  function smooth(pts) {
+    var n = pts.length, d = 'M' + pts[0][0].toFixed(1) + ',' + pts[0][1].toFixed(1);
+    for (var i = 0; i < n - 1; i++) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || pts[i + 1];
+      var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ' C' + c1x.toFixed(1) + ',' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ',' + c2y.toFixed(1) + ' ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
+    }
+    return d;
+  }
+  function grid(ticks) {
+    var s = '<rect class="today" x="0" y="0" width="' + COL.toFixed(2) + '" height="' + H + '"/>';
+    ticks.forEach(function (t) { var y = t[0] * K; if (y < H) s += '<line class="hl" x1="0" y1="' + y.toFixed(1) + '" x2="' + W + '" y2="' + y.toFixed(1) + '"/>'; });
+    [COL, 2 * COL].forEach(function (x) { s += '<line class="vl" x1="' + x.toFixed(2) + '" y1="0" x2="' + x.toFixed(2) + '" y2="' + H + '"/>'; });
+    [COL / 2, 1.5 * COL, 2.5 * COL].forEach(function (x) { s += '<line class="vl tk" x1="' + x.toFixed(2) + '" y1="' + (H - 6) + '" x2="' + x.toFixed(2) + '" y2="' + H + '"/>'; });
+    return s + '<line class="base" x1="0" y1="' + H + '" x2="' + W + '" y2="' + H + '"/>';
+  }
+  function axis() {
+    var items = [[0, 'AM', 'l'], [100 / 6, 'PM', ''], [100 / 3, 'AM', ''], [50, 'PM', ''], [200 / 3, 'AM', ''], [500 / 6, 'PM', ''], [100, 'AM', 'r']];
+    return '<div class="axis" aria-hidden="true">' + items.map(function (it) {
+      return '<span class="t ' + it[2] + '" style="left:' + it[0].toFixed(3) + '%">' + (it[1] === 'PM' ? ICON.sun : ICON.moon) + '</span>';
+    }).join('') + '</div>';
+  }
+  function days(labels) {
+    var pos = [[100 / 6, ' today-l'], [50, ''], [500 / 6, '']];
+    return '<div class="days" aria-hidden="true">' + pos.map(function (p, i) { return '<span class="d' + p[1] + '" style="left:' + p[0].toFixed(3) + '%">' + esc(labels[i]) + '</span>'; }).join('') + '</div>';
+  }
+  function ylabs(ticks) {
+    var s = '';
+    ticks.forEach(function (t) {
+      var pct = (t[0] * K + 10) / (H + 20) * 100;
+      if (t[1]) s += '<span class="yl2 L" style="top:' + pct.toFixed(2) + '%">' + t[1] + '</span>';
+      if (t[2]) s += '<span class="yl2 R" style="top:' + pct.toFixed(2) + '%">' + t[2] + '</span>';
+    });
+    return s;
+  }
+  function sw(c) { return '<svg viewBox="0 0 16 10" aria-hidden="true"><line class="' + c + '" x1="0" y1="5" x2="16" y2="5"/></svg>'; }
+  function dot(c) { return '<svg viewBox="0 0 10 10" aria-hidden="true"><circle class="' + c + '" cx="5" cy="5" r="4.5"/></svg>'; }
+  var VB = 'viewBox="0 -10 340 ' + (H + 20) + '"';
+  function block(title, legend, stats, svg, ticks, labels, extra, cls) {
+    return '<div class="chart-block' + (cls || '') + '"><div class="chart-title"><h3>' + title + '</h3></div><div class="stats">' +
+      stats.map(function (s) { return '<div class="stat"><div class="num">' + s[0] + '</div><div class="cap">' + s[1] + '</div></div>'; }).join('') +
+      '</div><div class="legend">' + legend + '</div>' + days(labels) + '<div class="plot">' + ylabs(ticks) + svg + '</div>' + axis() + (extra || '') + '</div>';
+  }
+  // x for hour i of 72 (0 = first midnight, 72 = last midnight)
+  function hx(i) { return i / 72 * W; }
+  function every3(hours, f) { var out = []; for (var i = 0; i <= 72; i += 3) out.push([hx(i), f(hours[i])]); return out; }
+
+  function tempChart(d) {
+    var all = []; d.hours.forEach(function (h) { all.push(h.tempF, h.feelsF); });
+    var mn = Math.min.apply(null, all) - 2, mxT = Math.max.apply(null, all) + 2, ts = (mxT - mn) > 45 ? 10 : 5;
+    var lo = Math.floor(mn / ts) * ts, hi = Math.ceil(mxT / ts) * ts;
+    var y = function (t) { return K * 120 * (hi - t) / (hi - lo); };
+    var ticks = []; for (var t = hi; t >= lo; t -= ts) ticks.push([y(t) / K, t + "°", null]);
+    ticks = ticks.filter(function (x) { return x[0] > 1 && x[0] < 119; });
+    var air = every3(d.hours, function (h) { return y(h.tempF); }), feel = every3(d.hours, function (h) { return y(h.feelsF); });
+    var frz = (32 <= hi && 32 >= lo) ? '<line class="frz" x1="0" y1="' + y(32).toFixed(1) + '" x2="' + W + '" y2="' + y(32).toFixed(1) + '"/>' : '';
+    var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Temperature for the next three days with air temperature, feels-like, and a dotted 32 degree freezing line">' +
+      grid(ticks) + frz + '<path class="ln-ink2" d="' + smooth(feel) + '"/><path class="ln-ink" d="' + smooth(air) + '"/></svg>';
+    return block('Temperature (°F)', '<span>' + sw('ln-ink') + 'Air temp</span><span>' + sw('ln-ink2') + 'Feels like</span>',
+      [[d.stats.highF + '°', 'High'], [d.stats.lowF + '°', 'Low']], svg, ticks, d.dayLabels);
+  }
+  function snowChart(d) {
+    var N = 9, SLOT = W / N, BW = 22;
+    var mx = Math.max.apply(null, d.periods.map(function (p) { return p.inches; }));
+    var step = nice(mx, [1, 2, 2.5, 5, 10, 20, 25, 50]), top = step * 4;
+    var ticks = [0, 1, 2, 3, 4].map(function (i) { var v = step * i; return [120 - 30 * i, fmt(v), (i * 25) + '%']; });
+    var bars = d.periods.map(function (p, i) {
+      var h = 120 * p.inches / top;
+      return '<rect class="' + (i < 3 ? 'bar-acc' : 'bar') + '" x="' + (i * SLOT + (SLOT - BW) / 2).toFixed(1) + '" y="' + (K * (120 - h)).toFixed(1) + '" width="' + BW + '" height="' + (K * h).toFixed(1) + '"/>';
+    }).join('');
+    var pops = d.periods.map(function (p) { return p.pop; });
+    var cx = [0].concat(d.periods.map(function (p, i) { return (i + 0.5) * SLOT; }), [W]);
+    var vals = [pops[0]].concat(pops, [pops[pops.length - 1]]);
+    var line = cx.map(function (x, i) { return [x, K * (120 - 1.2 * vals[i])]; });
+    var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Snowfall bars in inches per eight hour period with a dashed chance of precipitation line">' + grid(ticks) + bars + '<path class="ln-dash" d="' + smooth(line) + '"/></svg>';
+    return block('Snow and precipitation', '<span>' + dot('d-grey') + 'Snowfall per period (in)</span><span>' + sw('ln-dash') + 'Chance of precip (0 to 100%)</span>',
+      [[d.stats.peakPop + '%', 'Peak chance']], svg, ticks, d.dayLabels,
+      '<p class="sub">Liquid precip, 72h: ' + fmt(d.stats.liquid72) + ' in (rain plus melted snow)</p>', ' rg');
+  }
+  function windChart(d) {
+    var mx = Math.max.apply(null, d.hours.map(function (h) { return h.gustMph; }));
+    var step = nice(mx, [10, 15, 20, 25, 30, 50]), top = step * 4;
+    var ticks = [0, 1, 2, 3, 4].map(function (i) { return [120 - 30 * i, fmt(step * i), null]; });
+    var y = function (m) { return K * 120 * (1 - m / top); };
+    var sus = every3(d.hours, function (h) { return y(h.windMph); }), gust = every3(d.hours, function (h) { return y(h.gustMph); });
+    var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Wind for the next three days with sustained speed and dashed gusts">' + grid(ticks) + '<path class="ln-dash2" d="' + smooth(gust) + '"/><path class="ln-ink" d="' + smooth(sus) + '"/></svg>';
+    return block('Wind (mph)', '<span>' + sw('ln-ink') + 'Sustained</span><span>' + sw('ln-dash2') + 'Gusts</span>', [[String(d.stats.peakGust), 'Peak gust']], svg, ticks, d.dayLabels);
+  }
+  function cmpRows(d) {
+    var c = d.compare, r = '<div class="th">Metric</div><div class="th">Forecast</div><div class="th">Observed</div><div class="th">Match</div>';
+    if (c.temp) r += '<div class="m">Temp</div><div>' + c.temp.forecast + '°F</div><div>' + c.temp.observed + '°F</div><div class="match' + (c.temp.close ? '' : ' miss') + '">' + (c.temp.close ? ICON.chk + 'Close' : ICON.warn + 'Off by ' + Math.abs(c.temp.diff) + '°F') + '</div>';
+    else r += '<div class="m">Temp</div><div>' + d.now.tempF + '°F</div><div class="na">n/a</div><div><span class="pill">No reading</span></div>';
+    if (c.precip) r += '<div class="m">Precip</div><div>' + fmt(c.precip.forecast) + ' in</div><div>' + fmt(c.precip.observed) + ' in</div><div class="match' + (c.precip.close ? '' : ' miss') + '">' + (c.precip.close ? ICON.chk + 'Close' : ICON.warn + 'Off by ' + fmt(Math.abs(c.precip.diff)) + ' in') + '</div>';
+    else r += '<div class="m">Precip</div><div class="na">n/a</div><div class="na">n/a</div><div><span class="pill">No reading</span></div>';
+    r += '<div class="m">Wind</div><div>' + d.now.windMph + ' mph</div><div class="na">n/a</div><div><span class="pill">Needs NWAC</span></div>';
+    return r;
+  }
+  function render(d) {
+    $('sum-h').textContent = 'Summary for ' + d.dateLabel;
+    $('sum-p').textContent = d.summary;
+    $('now-temp').textContent = d.now.tempF + '°F';
+    $('now-cond').innerHTML = '<span class="wx">' + ICON[d.now.cond.kind] + '</span>' + esc(d.now.cond.text);
+    $('f-wind').textContent = d.now.windMph + ' mph';
+    $('f-gust').textContent = d.now.gustMph + ' mph';
+    $('f-feel').textContent = d.now.feelsF + '°';
+    $('b1').innerHTML = tempChart(d); $('b2').innerHTML = snowChart(d); $('b3').innerHTML = windChart(d);
+    $('cmp').innerHTML = cmpRows(d);
+    var page = tm(d.fetchedAt);
+    $('upd-t').textContent = page; $('u-page').textContent = page; $('u-cond').textContent = page;
+    $('u-fc').textContent = tm(d.forecastIssued); $('u-obs').textContent = tm(d.observedAt);
+    if (window.__sfRefresh) window.__sfRefresh();
+  }
+  function fail() { var m = $('sum-p'); if (m && m.textContent === '') m.textContent = 'Live conditions are unavailable right now. Try again in a few minutes.'; }
+  var last = '';
+  function load() {
+    fetch('/api/conditions', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { if (d.fetchedAt !== last) { last = d.fetchedAt; render(d); } }).catch(fail);
+  }
+  load(); setInterval(load, 15 * 60 * 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+})();
