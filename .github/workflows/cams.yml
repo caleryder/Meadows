@@ -1,0 +1,36 @@
+name: Capture webcams
+on:
+  schedule:
+    # UTC. Covers 6am, 12pm and 6pm Pacific in both standard and daylight time.
+    # scripts/slot.mjs checks the real Pacific hour, and extra runs do nothing.
+    - cron: '5 13,14,19,20,1,2 * * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Force a slot (06, 12 or 18). Leave blank to use the current time.'
+        required: false
+permissions:
+  contents: write
+concurrency: cams
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - id: slot
+        run: echo "slot=$(FORCE_SLOT='${{ github.event.inputs.slot }}' node scripts/slot.mjs)" >> "$GITHUB_OUTPUT"
+      - if: steps.slot.outputs.slot != ''
+        run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - if: steps.slot.outputs.slot != ''
+        run: SLOT=${{ steps.slot.outputs.slot }} node scripts/capture.mjs
+      - if: steps.slot.outputs.slot != ''
+        run: |
+          git config user.name "meadows-cams"
+          git config user.email "actions@users.noreply.github.com"
+          git add cams
+          git diff --cached --quiet && exit 0
+          git commit -m "Webcam frames ${{ steps.slot.outputs.slot }}:00"
+          git pull --rebase
+          git push

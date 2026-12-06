@@ -731,6 +731,40 @@ h3 { margin: 0; font-size: 16px; font-weight: var(--wn); letter-spacing: 0; text
   }
   load(); setInterval(load, 15 * 60 * 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+
+  // Webcam frames captured at 6 AM, 12 PM and 6 PM Pacific (see .github/workflows/cams.yml)
+  (function cams() {
+    var st = document.createElement('style');
+    st.textContent = '.cam-slots{display:flex;gap:8px;margin-top:10px}.cam-slots button{font:inherit;font-size:13px;background:transparent;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}.cam-slots button[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}.cam-slots button:disabled{opacity:.35;cursor:default}.cam-time{font-size:13px;color:var(--ink-2)}';
+    document.head.appendChild(st);
+    var KEYS = { 'snow stake': 'snowstake', 'top of blue': 'topofblue' }, SLOTS = [['06', '6 AM'], ['12', '12 PM'], ['18', '6 PM']];
+    fetch('/cams/meta.json?' + Date.now(), { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (meta) {
+      [].forEach.call(document.querySelectorAll('.cams > div'), function (box) {
+        var nm = box.querySelector('.cam-name'), frame = box.querySelector('.cam-frame'), img = frame && frame.querySelector('img');
+        if (!nm || !frame) return;
+        var id = KEYS[nm.textContent.trim().toLowerCase()], have = (id && meta[id]) || {};
+        if (img) img.remove();
+        var pic = document.createElement('img'); pic.alt = nm.textContent + ' webcam frame'; pic.style.display = 'none'; frame.appendChild(pic);
+        var row = document.createElement('div'); row.className = 'cam-slots';
+        var when = document.createElement('div'); when.className = 'cam-time';
+        var keys = SLOTS.filter(function (x) { return have[x[0]]; });
+        if (!keys.length) { when.textContent = 'No frames captured yet'; box.appendChild(when); return; }
+        keys.sort(function (a, b) { return have[b[0]] < have[a[0]] ? -1 : 1; });
+        function show(k) {
+          pic.src = '/cams/' + id + '-' + k + '.jpg?v=' + encodeURIComponent(have[k]); pic.style.display = 'block';
+          var d = new Date(have[k]);
+          when.textContent = d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Los_Angeles' }) + ' ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' });
+          [].forEach.call(row.children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-k') === k)); });
+        }
+        SLOTS.forEach(function (x) {
+          var b = document.createElement('button'); b.type = 'button'; b.textContent = x[1]; b.setAttribute('data-k', x[0]);
+          if (!have[x[0]]) b.disabled = true; else b.addEventListener('click', function () { show(x[0]); });
+          row.appendChild(b);
+        });
+        box.appendChild(row); box.appendChild(when); show(keys[0][0]);
+      });
+    });
+  })();
 })();
 
 </script>
