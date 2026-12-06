@@ -149,7 +149,7 @@
         var row = document.createElement('div'); row.className = 'cam-slots';
         var when = document.createElement('div'); when.className = 'cam-time';
         var keys = SLOTS.filter(function (x) { return have[x[0]]; });
-        if (!keys.length) { when.textContent = 'No frames captured yet'; box.appendChild(when); return; }
+        if (!keys.length) { if (id) { pic.src = '/cams/' + id + '-placeholder.jpg'; pic.style.display = 'block'; } when.textContent = 'Sample frame. Live frames start at 6 AM, 12 PM and 6 PM.'; box.appendChild(when); return; }
         keys.sort(function (a, b) { return have[b[0]] < have[a[0]] ? -1 : 1; });
         function show(k) {
           pic.src = '/cams/' + id + '-' + k + '.jpg?v=' + encodeURIComponent(have[k]); pic.style.display = 'block';
