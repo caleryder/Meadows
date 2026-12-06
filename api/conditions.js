@@ -8,8 +8,8 @@ const LON = process.env.BASE_LON || '-121.67';
 const BASE_ELEV_FT = Number(process.env.BASE_ELEV_FT || 5380);
 const STATION = process.env.SNOTEL_STATION || '651:OR:SNTL'; // verify this triplet for the station you want
 
-async function getJSON(url, headers = {}) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/geo+json, application/json', ...headers } });
+async function getJSON(url, headers = {}, timeoutMs = 8000) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), headers: { 'User-Agent': UA, Accept: 'application/geo+json, application/json', ...headers } });
   if (!r.ok) throw new Error(`${r.status} from ${new URL(url).host}`);
   return r.json();
 }
@@ -21,20 +21,28 @@ module.exports = async (req, res) => {
     const hourlyUrl = point.properties.forecastHourly;
 
     const day = (ms) => new Date(ms - 8 * 3600e3).toISOString().slice(0, 10); // SNOTEL dates are Pacific Standard Time
-    const snotelUrl = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data'
+    const snotelUrl = (back) => 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data'
       + `?stationTriplets=${encodeURIComponent(STATION)}&elements=TOBS,PREC&duration=HOURLY`
-      + `&beginDate=${day(Date.now() - 48 * 3600e3)}&endDate=${day(Date.now())}`;
-
+      + `&beginDate=${day(Date.now() - back * 3600e3)}&endDate=${day(Date.now())}`;
+    // The USDA server is slow and sometimes times out (504). Try a wide window, then a narrow one.
     let snotelStatus = 'ok';
+    const getSnotel = async () => {
+      const tries = [[48, 5000], [24, 3500]];
+      for (const [back, ms] of tries) {
+        try { snotelStatus = 'ok'; return await getJSON(snotelUrl(back), {}, ms); }
+        catch (e) { snotelStatus = String(e.message || e); }
+      }
+      return null;
+    };
     const [grid, hourly, snotel] = await Promise.all([
       getJSON(gridUrl),
       getJSON(hourlyUrl).catch(() => null),      // only used for the "Snow showers" label
-      getJSON(snotelUrl).catch((e) => { snotelStatus = String(e.message || e); return null; }), // observed data is optional
+      getSnotel(),                                // observed data is optional
     ]);
 
     if (req.query && req.query.debug) {
       res.setHeader('Cache-Control', 'no-store');
-      return res.status(200).json({ snotelUrl, snotelStatus, snotelSample: JSON.stringify(snotel).slice(0, 2000) });
+      return res.status(200).json({ snotelUrl: snotelUrl(48), snotelStatus, snotelSample: JSON.stringify(snotel).slice(0, 2000) });
     }
     const data = compute({ grid, hourly, snotel, baseElevFt: BASE_ELEV_FT, station: STATION, snotelStatus });
     // Vercel's CDN keeps this for 15 min, then serves the old copy while it fetches a new one.
