@@ -100,13 +100,14 @@
     var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Wind for the next three days with sustained speed and dashed gusts">' + grid(ticks) + '<path class="ln-dash2" d="' + smooth(gust) + '"/><path class="ln-ink" d="' + smooth(sus) + '"/></svg>';
     return block('Wind (mph)', '<span>' + sw('ln-ink') + 'Sustained</span><span>' + sw('ln-dash2') + 'Gusts</span>', [[String(d.stats.peakGust), 'Peak gust']], svg, ticks, d.dayLabels);
   }
+  function srcA(o) { return o && o.source === 'nwac' ? ' data-s="nwac"' : ''; }
   function cmpRows(d) {
     var c = d.compare, r = '<div class="th">Metric</div><div class="th">Forecast</div><div class="th">Observed</div><div class="th">Match</div>';
     if (c.temp) r += '<div class="m">Temp</div><div>' + c.temp.forecast + '°F</div><div>' + c.temp.observed + '°F</div><div class="match' + (c.temp.close ? '' : ' miss') + '">' + (c.temp.close ? ICON.chk + 'Close' : ICON.warn + 'Off ' + Math.abs(c.temp.diff) + '°F') + '</div>';
     else r += '<div class="m">Temp</div><div>' + d.now.tempF + '°F</div><div class="na">n/a</div><div><span class="pill">No reading</span></div>';
     var nx = c.precipNext6 != null ? fmt(c.precipNext6) + ' in' : '<span class="na">n/a</span>';
-    if (c.precip && c.precip.close != null) r += '<div class="m">Precip</div><div>' + fmt(c.precip.forecast) + ' in</div><div>' + fmt(c.precip.observed) + ' in</div><div class="match' + (c.precip.close ? '' : ' miss') + '">' + (c.precip.close ? ICON.chk + 'Close' : ICON.warn + 'Off ' + fmt(Math.abs(c.precip.diff)) + ' in') + '</div>';
-    else if (c.precip) r += '<div class="m">Precip</div><div>' + nx + '</div><div>' + fmt(c.precip.observed) + ' in</div><div><span class="pill">No past forecast</span></div>';
+    if (c.precip && c.precip.close != null) r += '<div class="m">Precip</div><div>' + fmt(c.precip.forecast) + ' in</div><div' + srcA(c.precip) + '>' + fmt(c.precip.observed) + ' in</div><div class="match' + (c.precip.close ? '' : ' miss') + '">' + (c.precip.close ? ICON.chk + 'Close' : ICON.warn + 'Off ' + fmt(Math.abs(c.precip.diff)) + ' in') + '</div>';
+    else if (c.precip) r += '<div class="m">Precip</div><div>' + nx + '</div><div' + srcA(c.precip) + '>' + fmt(c.precip.observed) + ' in</div><div><span class="pill">No past forecast</span></div>';
     else r += '<div class="m">Precip</div><div>' + nx + '</div><div class="na">n/a</div><div><span class="pill">No reading</span></div>';
     if (c.wind) r += '<div class="m">Wind</div><div>' + c.wind.forecast + ' mph</div><div>' + c.wind.observed + ' mph</div><div class="match' + (c.wind.close ? '' : ' miss') + '">' + (c.wind.close ? ICON.chk + 'Close' : ICON.warn + 'Off ' + Math.abs(c.wind.diff) + ' mph') + '</div>';
     else r += '<div class="m">Wind</div><div>' + d.now.windMph + ' mph</div><div class="na">n/a</div><div><span class="pill">No reading</span></div>';
