@@ -1,6 +1,7 @@
 // Vercel serverless function: GET /api/conditions
 // Fetches NWS + SNOTEL and returns one JSON object for the page.
 const { compute } = require('../lib/conditions');
+const { parseNwac } = require('../lib/nwac');
 
 const UA = process.env.NWS_USER_AGENT || 'MeadowsConditionsPage (set NWS_USER_AGENT to your contact email)';
 const LAT = process.env.BASE_LAT || '45.33';
@@ -63,17 +64,20 @@ module.exports = async (req, res) => {
       snotelStatus = errs.join('; ');
       return null;
     };
-    const [grid, hourly, snotel] = await Promise.all([
+    const getNwac = () => fetch('https://nwac.us/weather/stations/mt-hood-meadows', { signal: AbortSignal.timeout(8000), headers: { 'User-Agent': UA } })
+      .then((r) => (r.ok ? r.text() : null)).then((h) => (h ? parseNwac(h) : null)).catch(() => null);
+    const [grid, hourly, snotel, nwac] = await Promise.all([
       getJSON(gridUrl),
       getJSON(hourlyUrl).catch(() => null),      // only used for the "Snow showers" label
       getSnotel(),                                // observed data is optional
+      getNwac(),                                  // wind from NWAC's Blue station (optional)
     ]);
 
     if (req.query && req.query.debug) {
       res.setHeader('Cache-Control', 'no-store');
       return res.status(200).json({ snotelUrl: snotelUrl(48), snotelStatus, snotelSample: JSON.stringify(snotel).slice(0, 2000) });
     }
-    const data = compute({ grid, hourly, snotel, baseElevFt: BASE_ELEV_FT, station: STATION, snotelStatus });
+    const data = compute({ grid, hourly, snotel, baseElevFt: BASE_ELEV_FT, station: STATION, snotelStatus, nwac });
     // Vercel's CDN keeps this for 15 min, then serves the old copy while it fetches a new one.
     res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=3600');
     res.status(200).json(data);

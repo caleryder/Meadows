@@ -108,7 +108,8 @@
     if (c.precip && c.precip.close != null) r += '<div class="m">Precip</div><div>' + fmt(c.precip.forecast) + ' in</div><div>' + fmt(c.precip.observed) + ' in</div><div class="match' + (c.precip.close ? '' : ' miss') + '">' + (c.precip.close ? ICON.chk + 'Close' : ICON.warn + 'Off by ' + fmt(Math.abs(c.precip.diff)) + ' in') + '</div>';
     else if (c.precip) r += '<div class="m">Precip</div><div>' + nx + '</div><div>' + fmt(c.precip.observed) + ' in <span class="na">past 6h</span></div><div><span class="pill">No past forecast</span></div>';
     else r += '<div class="m">Precip</div><div>' + nx + '</div><div class="na">n/a</div><div><span class="pill">No reading</span></div>';
-    r += '<div class="m">Wind</div><div>' + d.now.windMph + ' mph</div><div class="na">n/a</div><div><span class="pill">Needs NWAC</span></div>';
+    if (c.wind) r += '<div class="m">Wind</div><div>' + c.wind.forecast + ' mph</div><div>' + c.wind.observed + ' mph</div><div class="match' + (c.wind.close ? '' : ' miss') + '">' + (c.wind.close ? ICON.chk + 'Close' : ICON.warn + 'Off by ' + Math.abs(c.wind.diff) + ' mph') + '</div>';
+    else r += '<div class="m">Wind</div><div>' + d.now.windMph + ' mph</div><div class="na">n/a</div><div><span class="pill">No reading</span></div>';
     return r;
   }
   function render(d) {
@@ -151,7 +152,7 @@
         var row = document.createElement('div'); row.className = 'cam-slots';
         var when = document.createElement('div'); when.className = 'cam-time';
         var keys = SLOTS.filter(function (x) { return have[x[0]]; });
-        if (!keys.length) { if (id) { pic.src = '/cams/' + id + '-placeholder.jpg'; pic.style.display = 'block'; } when.textContent = 'Sample frame. Live frames start at 6 AM, 12 PM and 6 PM.'; box.appendChild(when); return; }
+        if (!keys.length) { if (id) { pic.src = '/cams/' + id + '-placeholder.jpg'; pic.style.display = 'block'; } return; }
         keys.sort(function (a, b) { return have[b[0]] < have[a[0]] ? -1 : 1; });
         function show(k) {
           pic.src = '/cams/' + id + '-' + k + '.jpg?v=' + encodeURIComponent(have[k]); pic.style.display = 'block';
