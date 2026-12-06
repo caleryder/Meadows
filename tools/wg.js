@@ -62,7 +62,7 @@
   }
   chips.addEventListener('change', function () {
     if (!chips.value) return;
-    me = chips.value; put('wg-me', me); flash = 0; failed = 0; render();
+    me = chips.value; put('wg-me', me); flash = 0; failed = 0; render(); openCal(true);
   });
   repBox.addEventListener('click', function (e) {
     var b = e.target.closest('.wg-wd'); if (!b) return;
@@ -85,6 +85,10 @@
     }
     draft.once[k] = once; draft.skip[me] = sk; flash = 0; failed = 0; render();
   });
+  var tgl = document.getElementById('wg-tgl'), cal = document.getElementById('wg-cal');
+  function openCal(o) { cal.hidden = !o; tgl.hidden = o; }
+  tgl.addEventListener('click', function () { openCal(true); });
+  document.getElementById('wg-x').addEventListener('click', function () { draft = clone(saved); flash = 0; failed = 0; render(); openCal(false); });
   saveBtn.addEventListener('click', function () {
     if (!dirty() || busy) return;
     busy = 1; var body = mine(draft); body.name = me; render();

@@ -228,6 +228,8 @@ a.rd:active { background: var(--well); }
 .ol-i.src-t { text-decoration: none; }
 /* Who's going (prototype) */
 .wg-tgl { display: flex; align-items: center; justify-content: center; width: 100%; font: inherit; font-size: 17px; font-weight: var(--wn); color: var(--ink); background: none; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wg-x { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wg-x svg { width: 16px; height: 16px; }
 .wg-tgl svg { width: 18px; height: 18px; color: var(--ink-2); transition: transform .2s; }
 .wg-tgl[aria-expanded="true"] svg { transform: rotate(180deg); }
 #wg-cal { padding-top: 16px; }
@@ -519,12 +521,13 @@ a.rd:active { background: var(--well); }
 <select class="wg-sel" id="wg-chips" aria-label="I am"></select>
 </div>
 <div id="wg-main" hidden>
-<div id="wg-cal">
+<button class="wg-tgl" id="wg-tgl" type="button" aria-expanded="false" aria-controls="wg-cal" aria-label="Show calendar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+<div id="wg-cal" hidden>
 
 <p class="wg-l">Repeat weekly</p>
 <div class="wg-rep" id="wg-rep"></div>
 <div id="wg-days"></div>
-<div class="wg-bar"><button class="wg-save" id="wg-save" type="button" disabled>Save</button></div>
+<div class="wg-bar"><button class="wg-x" id="wg-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></button><button class="wg-save" id="wg-save" type="button" disabled>Save</button></div>
 </div>
 </div>
 </section>
@@ -819,7 +822,7 @@ a.rd:active { background: var(--well); }
   }
   chips.addEventListener('change', function () {
     if (!chips.value) return;
-    me = chips.value; put('wg-me', me); flash = 0; failed = 0; render();
+    me = chips.value; put('wg-me', me); flash = 0; failed = 0; render(); openCal(true);
   });
   repBox.addEventListener('click', function (e) {
     var b = e.target.closest('.wg-wd'); if (!b) return;
@@ -842,6 +845,10 @@ a.rd:active { background: var(--well); }
     }
     draft.once[k] = once; draft.skip[me] = sk; flash = 0; failed = 0; render();
   });
+  var tgl = document.getElementById('wg-tgl'), cal = document.getElementById('wg-cal');
+  function openCal(o) { cal.hidden = !o; tgl.hidden = o; }
+  tgl.addEventListener('click', function () { openCal(true); });
+  document.getElementById('wg-x').addEventListener('click', function () { draft = clone(saved); flash = 0; failed = 0; render(); openCal(false); });
   saveBtn.addEventListener('click', function () {
     if (!dirty() || busy) return;
     busy = 1; var body = mine(draft); body.name = me; render();
