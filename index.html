@@ -227,7 +227,7 @@ a.rd:active { background: var(--well); }
 .ol-i svg { width: 20px; height: 20px; }
 .ol-i.src-t { text-decoration: none; }
 /* Who's going (prototype) */
-.wg-tgl { display: flex; align-items: center; justify-content: space-between; width: 100%; font: inherit; font-size: 17px; font-weight: var(--wn); color: var(--ink); background: none; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wg-tgl { display: flex; align-items: center; justify-content: center; width: 100%; font: inherit; font-size: 17px; font-weight: var(--wn); color: var(--ink); background: none; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .wg-tgl svg { width: 18px; height: 18px; color: var(--ink-2); transition: transform .2s; }
 .wg-tgl[aria-expanded="true"] svg { transform: rotate(180deg); }
 #wg-cal { padding-top: 16px; }
@@ -519,7 +519,7 @@ a.rd:active { background: var(--well); }
 <select class="wg-sel" id="wg-chips" aria-label="Who are you?"></select>
 </div>
 <div id="wg-main" hidden>
-<button class="wg-tgl" id="wg-tgl" type="button" aria-expanded="false" aria-controls="wg-cal"><span>Pick days</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+<button class="wg-tgl" id="wg-tgl" type="button" aria-expanded="false" aria-controls="wg-cal" aria-label="Show calendar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
 <div id="wg-cal" hidden>
 
 <p class="wg-l">Repeat weekly</p>
