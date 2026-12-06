@@ -180,7 +180,7 @@
     function go() {
       fetch('/api/roads', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function (d) { el.innerHTML = d.routes.map(row).join(''); })
-        .catch(function () { el.innerHTML = row({ name: 'US-26', sub: 'Meadows to Sandy', status: 'na' }) + row({ name: 'I-84 and OR-35', sub: 'Troutdale to Meadows', status: 'na' }); });
+        .catch(function () { el.innerHTML = row({ name: 'US-26', sub: 'Sandy to Meadows', status: 'na' }) + row({ name: 'I-84 and OR-35', sub: 'Troutdale to Meadows', status: 'na' }); });
     }
     go(); setInterval(go, 5 * 60 * 1000);
   })();

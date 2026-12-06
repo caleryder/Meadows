@@ -444,7 +444,7 @@ h3 { margin: 0; font-size: 16px; font-weight: var(--wn); letter-spacing: 0; text
 <section aria-labelledby="h-road">
 <div class="sh"><h2 id="h-road">Road conditions</h2></div>
 <div class="roads" id="roads">
-<div class="rd"><div class="rd-t"><div class="rd-n">US-26</div><div class="rd-d">Meadows to Sandy</div></div><div class="rd-s"><i></i>Green</div></div>
+<div class="rd"><div class="rd-t"><div class="rd-n">US-26</div><div class="rd-d">Sandy to Meadows</div></div><div class="rd-s"><i></i>Green</div></div>
 <div class="rd"><div class="rd-t"><div class="rd-n">I-84 and OR-35</div><div class="rd-d">Troutdale to Meadows</div></div><div class="rd-s"><i></i>Green</div></div>
 </div>
 </section>
@@ -799,7 +799,7 @@ h3 { margin: 0; font-size: 16px; font-weight: var(--wn); letter-spacing: 0; text
     function go() {
       fetch('/api/roads', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function (d) { el.innerHTML = d.routes.map(row).join(''); })
-        .catch(function () { el.innerHTML = row({ name: 'US-26', sub: 'Meadows to Sandy', status: 'na' }) + row({ name: 'I-84 and OR-35', sub: 'Troutdale to Meadows', status: 'na' }); });
+        .catch(function () { el.innerHTML = row({ name: 'US-26', sub: 'Sandy to Meadows', status: 'na' }) + row({ name: 'I-84 and OR-35', sub: 'Troutdale to Meadows', status: 'na' }); });
     }
     go(); setInterval(go, 5 * 60 * 1000);
   })();
