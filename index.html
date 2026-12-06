@@ -226,6 +226,46 @@ a.rd:active { background: var(--well); }
 .ol-i { display: inline-block; vertical-align: -3px; margin-left: 4px; color: var(--acc-ink); }
 .ol-i svg { width: 20px; height: 20px; }
 .ol-i.src-t { text-decoration: none; }
+/* Who's going (prototype) */
+.wg-tgl { display: flex; align-items: center; justify-content: space-between; width: 100%; font: inherit; font-size: 17px; font-weight: var(--wn); color: var(--ink); background: none; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wg-tgl svg { width: 18px; height: 18px; color: var(--ink-2); transition: transform .2s; }
+.wg-tgl[aria-expanded="true"] svg { transform: rotate(180deg); }
+#wg-cal { padding-top: 16px; }
+.wg-sel { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 16px center / 16px; border: 1px solid var(--line); border-radius: 12px; padding: 14px 44px 14px 16px; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.wg-l { font-size: 14px; color: var(--ink-2); margin: 0 0 10px; }
+.wg-rep { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 0 0 22px; }
+.wg-wd { font: inherit; font-size: 14px; font-weight: var(--wn); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 10px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, border-color .15s, color .15s; }
+.wg-wd.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+.wg-rp { display: inline-block; vertical-align: -2px; width: 13px; height: 13px; margin-left: 6px; color: var(--ink-2); }
+.wg-bar { position: sticky; bottom: 0; padding: 12px 0 14px; margin-top: 8px; background: var(--bg, #fff); border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center; }
+.wg-save { flex: 1; font: inherit; font-size: 16px; font-weight: var(--wn); color: #fff; background: var(--acc); border: 0; border-radius: 999px; padding: 14px 20px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wg-save:disabled { background: var(--well); color: var(--ink-2); cursor: default; }
+.wg-save:active:not(:disabled) { opacity: .85; }
+.wg-ok { display: inline-flex; align-items: center; gap: 8px; }
+.wg-ok svg { width: 16px; height: 16px; }
+
+.wg-q { font-size: 14px; color: var(--ink-2); margin: 0 0 10px; }
+#wg-pick { margin-bottom: 22px; }
+.wg-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.wg-chip { font: inherit; font-size: 16px; font-weight: var(--wn); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 12px 20px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, border-color .15s, color .15s; }
+.wg-chip:active { background: var(--well); }
+.wg-chip.on { border-color: var(--acc); color: var(--acc-ink); }
+.wg-me { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: var(--ink-2); margin: 0 0 6px; }
+.wg-me b { color: var(--ink); font-weight: var(--wn); }
+.wg-sw { font: inherit; font-size: 14px; color: var(--ink-2); background: none; border: 0; padding: 8px 0 8px 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.wg-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; font: inherit; color: var(--ink); text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 16px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wg-row:first-child { border-top: 0; }
+.wg-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.wg-d { font-size: 17px; font-weight: var(--wn); }
+.wg-n { font-size: 13px; color: var(--ink-2); }
+.wg-n.has { color: var(--ink); }
+.wg-tg { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--ink-2); display: flex; align-items: center; justify-content: center; color: var(--ink-2); transition: background .15s, border-color .15s, color .15s, transform .15s; }
+.wg-tg svg { width: 16px; height: 16px; }
+.wg-tg .ck { display: none; }
+.wg-row.me .wg-tg { background: var(--acc); border-color: var(--acc); color: #fff; }
+.wg-row.me .wg-tg .pl { display: none; }
+.wg-row.me .wg-tg .ck { display: block; }
+.wg-row:active .wg-tg { transform: scale(.92); }
 /* Song */
 .player { display: flex; flex-direction: column; gap: 18px; }
 .player-row { display: flex; align-items: center; gap: 16px; }
@@ -472,6 +512,24 @@ a.rd:active { background: var(--well); }
 </div>
 </section>
 
+<section aria-labelledby="h-wg" id="wg">
+<div class="sh"><h2 id="h-wg">Who's going</h2></div>
+<div id="wg-pick">
+<p class="wg-q">Who are you?</p>
+<select class="wg-sel" id="wg-chips" aria-label="Who are you?"></select>
+</div>
+<div id="wg-main" hidden>
+<button class="wg-tgl" id="wg-tgl" type="button" aria-expanded="false" aria-controls="wg-cal"><span>Pick days</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+<div id="wg-cal" hidden>
+
+<p class="wg-l">Repeat weekly</p>
+<div class="wg-rep" id="wg-rep"></div>
+<div id="wg-days"></div>
+<div class="wg-bar"><button class="wg-save" id="wg-save" type="button" disabled>Save</button></div>
+</div>
+</div>
+</section>
+
 <section aria-labelledby="h-fc">
 <div class="sh"><h2 id="h-fc">Next 72 hours (NOAA)</h2></div>
 <div class="fc-body">
@@ -696,6 +754,108 @@ a.rd:active { background: var(--well); }
   mark();
   new MutationObserver(function () { mark(); }).observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
+</script>
+<script>
+(function () {
+  var sec = document.getElementById('wg');
+  sec.hidden = true; // stays hidden until the plans load, so a broken backend never shows a dead section
+  var ROSTER = ['Cale', 'Duke', 'John', 'Sean', 'Zach'].sort();
+  var WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var ORDER = [1, 2, 3, 4, 5, 6, 0];
+  function get(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  var me = get('wg-me', null);
+  if (ROSTER.indexOf(me) < 0) me = null;
+  var days = [], today = new Date(); today.setHours(12, 0, 0, 0);
+  for (var i = 0; i < 10; i++) { var d = new Date(today); d.setDate(d.getDate() + i); days.push({ key: d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), d: d, i: i }); }
+  var saved = { once: {}, rep: {}, skip: {} }, draft = clone(saved), flash = 0, failed = 0, busy = 0;
+  var pick = document.getElementById('wg-pick'), main = document.getElementById('wg-main'), chips = document.getElementById('wg-chips'), box = document.getElementById('wg-days'), repBox = document.getElementById('wg-rep'), saveBtn = document.getElementById('wg-save');
+  var ck = '<svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>';
+  var pl = '<svg class="pl" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>';
+  var rp = '<svg class="wg-rp" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 7V6a2 2 0 012-2h7M10 2l2 2-2 2M13 9v1a2 2 0 01-2 2H4M6 14l-2-2 2-2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg>';
+  function label(x) { return x.i === 0 ? 'Today' : x.i === 1 ? 'Tomorrow' : WD[x.d.getDay()].slice(0, 3) + ', ' + MO[x.d.getMonth()] + ' ' + x.d.getDate(); }
+  function isIn(st, n, x) {
+    if ((st.skip[n] || []).indexOf(x.key) >= 0) return false;
+    if ((st.once[x.key] || []).indexOf(n) >= 0) return true;
+    return (st.rep[n] || []).indexOf(x.d.getDay()) >= 0;
+  }
+  function viaRep(st, n, x) { return (st.once[x.key] || []).indexOf(n) < 0 && (st.rep[n] || []).indexOf(x.d.getDay()) >= 0 && (st.skip[n] || []).indexOf(x.key) < 0; }
+  // server shape is per person: { Name: { once: [keys], rep: [weekdays], skip: [keys] } }
+  function fromServer(plans) {
+    var st = { once: {}, rep: {}, skip: {} };
+    Object.keys(plans || {}).forEach(function (n) {
+      var p = plans[n]; st.rep[n] = p.rep || []; st.skip[n] = p.skip || [];
+      (p.once || []).forEach(function (k) { (st.once[k] = st.once[k] || []).push(n); });
+    });
+    return st;
+  }
+  function mine(st) {
+    var once = []; Object.keys(st.once).forEach(function (k) { if (st.once[k].indexOf(me) >= 0) once.push(k); });
+    return { once: once.sort(), rep: (st.rep[me] || []).slice().sort(), skip: (st.skip[me] || []).slice().sort() };
+  }
+  function dirty() { return !!me && JSON.stringify(mine(draft)) !== JSON.stringify(mine(saved)); }
+  function render() {
+    main.hidden = !me;
+    chips.innerHTML = '<option value=""' + (me ? '' : ' selected') + ' disabled>Select your name</option>' + ROSTER.map(function (n) { return '<option value="' + n + '"' + (n === me ? ' selected' : '') + '>' + n + '</option>'; }).join('');
+    if (!me) return;
+    repBox.innerHTML = ORDER.map(function (w) {
+      var on = (draft.rep[me] || []).indexOf(w) >= 0;
+      return '<button type="button" class="wg-wd' + (on ? ' on' : '') + '" data-w="' + w + '" aria-pressed="' + on + '">' + WD[w].slice(0, 3) + '</button>';
+    }).join('');
+    box.innerHTML = days.map(function (x) {
+      var m = isIn(draft, me, x), list = [];
+      if (m) list.push('You');
+      ROSTER.forEach(function (n) { if (n !== me && isIn(draft, n, x)) list.push(n); });
+      return '<button type="button" class="wg-row' + (m ? ' me' : '') + '" data-k="' + x.key + '" aria-pressed="' + m + '"><span class="wg-t"><span class="wg-d">' + label(x) + (viaRep(draft, me, x) ? rp : '') + '</span><span class="wg-n' + (list.length ? ' has' : '') + '">' + (list.length ? list.join(', ') : 'No one yet') + '</span></span><span class="wg-tg">' + pl + ck + '</span></button>';
+    }).join('');
+    var dr = dirty();
+    saveBtn.disabled = !dr || busy;
+    saveBtn.innerHTML = dr ? (failed ? 'Not saved, try again' : 'Save') : (flash ? '<span class="wg-ok">' + ck.replace('class="ck"', '') + 'Saved</span>' : 'Save');
+  }
+  function load() {
+    return fetch('/api/plans', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      saved = fromServer(j.plans); draft = clone(saved); sec.hidden = false; render();
+    });
+  }
+  chips.addEventListener('change', function () {
+    if (!chips.value) return;
+    me = chips.value; put('wg-me', me); flash = 0; failed = 0; render();
+  });
+  repBox.addEventListener('click', function (e) {
+    var b = e.target.closest('.wg-wd'); if (!b) return;
+    var w = +b.getAttribute('data-w'), r = draft.rep[me] || [], at = r.indexOf(w);
+    if (at >= 0) r.splice(at, 1); else r.push(w);
+    draft.rep[me] = r;
+    if (at < 0) draft.skip[me] = (draft.skip[me] || []).filter(function (k) { return !days.some(function (x) { return x.key === k && x.d.getDay() === w; }); });
+    flash = 0; failed = 0; render();
+  });
+  box.addEventListener('click', function (e) {
+    var r = e.target.closest('.wg-row'); if (!r) return;
+    var k = r.getAttribute('data-k'), x = days.filter(function (y) { return y.key === k; })[0];
+    var once = draft.once[k] || [], sk = draft.skip[me] || [];
+    if (isIn(draft, me, x)) {
+      if (once.indexOf(me) >= 0) once.splice(once.indexOf(me), 1);
+      if ((draft.rep[me] || []).indexOf(x.d.getDay()) >= 0 && sk.indexOf(k) < 0) sk.push(k);
+    } else {
+      if (sk.indexOf(k) >= 0) sk.splice(sk.indexOf(k), 1);
+      if ((draft.rep[me] || []).indexOf(x.d.getDay()) < 0 && once.indexOf(me) < 0) once.push(me);
+    }
+    draft.once[k] = once; draft.skip[me] = sk; flash = 0; failed = 0; render();
+  });
+  var tgl = document.getElementById('wg-tgl'), cal = document.getElementById('wg-cal');
+  tgl.addEventListener('click', function () { var o = cal.hidden; cal.hidden = !o; tgl.setAttribute('aria-expanded', o); });
+  saveBtn.addEventListener('click', function () {
+    if (!dirty() || busy) return;
+    busy = 1; var body = mine(draft); body.name = me; render();
+    fetch('/api/plans', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { saved = fromServer(j.plans); draft = clone(saved); busy = 0; failed = 0; flash = 1; render(); setTimeout(function () { flash = 0; render(); }, 1800); })
+      .catch(function () { busy = 0; failed = 1; render(); });
+  });
+  load().catch(function () { /* storage not connected or unreachable: the section stays hidden */ });
+})();
+
 </script>
 <script>
 /* Live data: fetches /api/conditions and draws the numbers, charts and table. */
