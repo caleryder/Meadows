@@ -64,7 +64,7 @@ module.exports = async (req, res) => {
       snotelStatus = errs.join('; ');
       return null;
     };
-    const getNwac = () => fetch('https://nwac.us/weather/stations/mt-hood-meadows', { signal: AbortSignal.timeout(8000), headers: { 'User-Agent': UA } })
+    const getNwac = () => fetch('https://nwac.us/weather/stations/mt-hood-meadows', { signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MeadowsConditionsPage; +' + UA + ')', Accept: 'text/html,*/*' } })
       .then((r) => (r.ok ? r.text() : null)).then((h) => (h ? parseNwac(h) : null)).catch(() => null);
     const [grid, hourly, snotel, nwac] = await Promise.all([
       getJSON(gridUrl),

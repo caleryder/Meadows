@@ -3,7 +3,7 @@ const { evaluate } = require('../lib/roads');
 const UA = process.env.NWS_USER_AGENT || 'MeadowsConditionsPage';
 const base = 'https://tripcheck.com/Scripts/map/data/';
 const get = async (f) => {
-  const r = await fetch(base + f + '.js', { signal: AbortSignal.timeout(8000), headers: { 'User-Agent': UA, Accept: 'application/json' } });
+  const r = await fetch(base + f + '.js', { signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MeadowsConditionsPage; +' + UA + ')', Accept: '*/*' } });
   if (!r.ok) throw new Error(`${r.status} ${f}`);
   return (await r.json()).features.map((x) => x.attributes);
 };
