@@ -185,4 +185,15 @@
     }
     go(); setInterval(go, 5 * 60 * 1000);
   })();
+
+  // Outlook: plain-language 7 to 10 day outlook from /api/outlook. Hidden if it cannot load.
+  (function outlook() {
+    var el = document.getElementById('outlook'), sec = document.getElementById('outlook-sec'); if (!el) return;
+    function go() {
+      fetch('/api/outlook', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (d) { el.innerHTML = d.lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join(''); sec.style.display = ''; })
+        .catch(function () { sec.style.display = 'none'; });
+    }
+    sec.style.display = 'none'; go(); setInterval(go, 60 * 60 * 1000);
+  })();
 })();
