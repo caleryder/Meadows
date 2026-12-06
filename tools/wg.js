@@ -85,9 +85,9 @@
     }
     draft.once[k] = once; draft.skip[me] = sk; flash = 0; failed = 0; render();
   });
-  var tgl = document.getElementById('wg-tgl'), cal = document.getElementById('wg-cal');
-  function openCal(o) { cal.hidden = !o; tgl.hidden = o; }
-  tgl.addEventListener('click', function () { openCal(true); });
+  var cal = document.getElementById('wg-cal');
+  function openCal(o) { cal.hidden = !o; }
+  chips.addEventListener('focus', function () { if (me) openCal(true); });
   document.getElementById('wg-x').addEventListener('click', function () { draft = clone(saved); flash = 0; failed = 0; render(); openCal(false); });
   saveBtn.addEventListener('click', function () {
     if (!dirty() || busy) return;
