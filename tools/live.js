@@ -168,4 +168,20 @@
       });
     });
   })();
+
+  // Road conditions: red or green from /api/roads
+  (function roads() {
+    var el = document.getElementById('roads'); if (!el) return;
+    function row(r) {
+      var st = r.status === 'red' ? 'red' : r.status === 'green' ? '' : 'na', word = r.status === 'red' ? 'Red' : r.status === 'green' ? 'Green' : 'Unavailable';
+      var detail = r.reasons && r.reasons.length ? r.reasons.join('. ') : (r.notes && r.notes.length ? r.notes.join('. ') : r.sub);
+      return '<div class="rd"><div class="rd-t"><div class="rd-n">' + esc(r.name) + '</div><div class="rd-d">' + esc(r.sub) + (detail !== r.sub ? ', ' + esc(detail) : '') + '</div></div><div class="rd-s ' + st + '"><i></i>' + word + '</div></div>';
+    }
+    function go() {
+      fetch('/api/roads', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (d) { el.innerHTML = d.routes.map(row).join(''); })
+        .catch(function () { el.innerHTML = row({ name: 'US-26', sub: 'Meadows to Sandy', status: 'na' }) + row({ name: 'I-84 and OR-35', sub: 'Troutdale to Meadows', status: 'na' }); });
+    }
+    go(); setInterval(go, 5 * 60 * 1000);
+  })();
 })();
