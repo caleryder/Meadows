@@ -27,7 +27,7 @@ module.exports = async (req, res) => {
     // The USDA server is slow and sometimes times out (504). Try a wide window, then a narrow one.
     let snotelStatus = 'ok';
     const getSnotel = async () => {
-      const tries = [[48, 5000], [24, 3500]];
+      const tries = [[24, 18000], [0, 12000]]; // the USDA server can take 10+ seconds
       for (const [back, ms] of tries) {
         try { snotelStatus = 'ok'; return await getJSON(snotelUrl(back), {}, ms); }
         catch (e) { snotelStatus = String(e.message || e); }
