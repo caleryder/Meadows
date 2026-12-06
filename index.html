@@ -515,12 +515,11 @@ a.rd:active { background: var(--well); }
 <section aria-labelledby="h-wg" id="wg">
 <div class="sh"><h2 id="h-wg">Who's going</h2></div>
 <div id="wg-pick">
-<p class="wg-q">Who are you?</p>
-<select class="wg-sel" id="wg-chips" aria-label="Who are you?"></select>
+<p class="wg-q">I am</p>
+<select class="wg-sel" id="wg-chips" aria-label="I am"></select>
 </div>
 <div id="wg-main" hidden>
-<button class="wg-tgl" id="wg-tgl" type="button" aria-expanded="false" aria-controls="wg-cal" aria-label="Show calendar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
-<div id="wg-cal" hidden>
+<div id="wg-cal">
 
 <p class="wg-l">Repeat weekly</p>
 <div class="wg-rep" id="wg-rep"></div>
@@ -843,8 +842,6 @@ a.rd:active { background: var(--well); }
     }
     draft.once[k] = once; draft.skip[me] = sk; flash = 0; failed = 0; render();
   });
-  var tgl = document.getElementById('wg-tgl'), cal = document.getElementById('wg-cal');
-  tgl.addEventListener('click', function () { var o = cal.hidden; cal.hidden = !o; tgl.setAttribute('aria-expanded', o); });
   saveBtn.addEventListener('click', function () {
     if (!dirty() || busy) return;
     busy = 1; var body = mine(draft); body.name = me; render();

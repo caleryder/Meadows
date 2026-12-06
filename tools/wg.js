@@ -85,8 +85,6 @@
     }
     draft.once[k] = once; draft.skip[me] = sk; flash = 0; failed = 0; render();
   });
-  var tgl = document.getElementById('wg-tgl'), cal = document.getElementById('wg-cal');
-  tgl.addEventListener('click', function () { var o = cal.hidden; cal.hidden = !o; tgl.setAttribute('aria-expanded', o); });
   saveBtn.addEventListener('click', function () {
     if (!dirty() || busy) return;
     busy = 1; var body = mine(draft); body.name = me; render();
