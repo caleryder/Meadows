@@ -192,6 +192,10 @@ h3 { margin: 0; font-size: 16px; font-weight: var(--wn); letter-spacing: 0; text
 
 /* Road conditions */
 .roads { display: block; }
+a.rd { color: var(--ink); text-decoration: none; }
+a.rd:active { background: var(--well); }
+.rd-r svg { width: 20px; height: 20px; flex: none; color: var(--acc-ink); }
+.rd-r { display: flex; align-items: center; gap: 14px; flex: none; }
 .rd { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); }
 .rd:first-child { border-top: 0; }
 .rd:last-child { border-bottom: 1px solid var(--line); }
@@ -444,8 +448,8 @@ h3 { margin: 0; font-size: 16px; font-weight: var(--wn); letter-spacing: 0; text
 <section aria-labelledby="h-road">
 <div class="sh"><h2 id="h-road">Road conditions</h2></div>
 <div class="roads" id="roads">
-<div class="rd"><div class="rd-t"><div class="rd-n">US-26</div><div class="rd-d">Sandy to Meadows</div></div><div class="rd-s"><i></i>Green</div></div>
-<div class="rd"><div class="rd-t"><div class="rd-n">I-84 and OR-35</div><div class="rd-d">Troutdale to Meadows</div></div><div class="rd-s"><i></i>Green</div></div>
+<a class="rd" href="https://tripcheck.com" target="_blank" rel="noopener"><div class="rd-t"><div class="rd-n">US-26</div><div class="rd-d">Sandy to Meadows</div></div><div class="rd-r"><div class="rd-s"><i></i>Green</div><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></div></a>
+<a class="rd" href="https://tripcheck.com" target="_blank" rel="noopener"><div class="rd-t"><div class="rd-n">I-84 and OR-35</div><div class="rd-d">Troutdale to Meadows</div></div><div class="rd-r"><div class="rd-s"><i></i>Green</div><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></div></a>
 </div>
 </section>
 
@@ -479,7 +483,6 @@ h3 { margin: 0; font-size: 16px; font-weight: var(--wn); letter-spacing: 0; text
 <nav class="links">
 <a class="lk" href="https://www.skihood.com" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n">Mt. Hood Meadows</span><span class="lk-d">Lift status, tickets, trail map</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
 <a class="lk" href="https://www.skihood.com/blog" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n">Meadows blog</span><span class="lk-d">News and updates from the resort</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
-<a class="lk" href="https://tripcheck.com" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n">Road conditions</span><span class="lk-d">Highway 35 and US 26 (TripCheck)</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
 <a class="lk" href="https://nwac.us" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n">Avalanche forecast</span><span class="lk-d">NWAC mountain weather and avalanche</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
 <a class="lk" href="https://forecast.weather.gov/zipcity.php?inputstring=97028" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n">NOAA forecast</span><span class="lk-d">Point forecast for the base area</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
 <a class="lk" href="https://thegorgeismygym.com/forecast/#snow-forecast" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n">Local forecaster</span><span class="lk-d">Temira's Mt. Hood forecast</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
@@ -794,7 +797,7 @@ h3 { margin: 0; font-size: 16px; font-weight: var(--wn); letter-spacing: 0; text
     function row(r) {
       var st = r.status === 'red' ? 'red' : r.status === 'green' ? '' : 'na', word = r.status === 'red' ? 'Red' : r.status === 'green' ? 'Green' : 'Unavailable';
       var detail = r.reasons && r.reasons.length ? r.reasons.join('. ') : (r.notes && r.notes.length ? r.notes.join('. ') : r.sub);
-      return '<div class="rd"><div class="rd-t"><div class="rd-n">' + esc(r.name) + '</div><div class="rd-d">' + esc(r.sub) + (detail !== r.sub ? ', ' + esc(detail) : '') + '</div></div><div class="rd-s ' + st + '"><i></i>' + word + '</div></div>';
+      return '<a class="rd" href="https://tripcheck.com" target="_blank" rel="noopener"><div class="rd-t"><div class="rd-n">' + esc(r.name) + '</div><div class="rd-d">' + esc(r.sub) + (detail !== r.sub ? ', ' + esc(detail) : '') + '</div></div><div class="rd-r"><div class="rd-s ' + st + '"><i></i>' + word + '</div>' + '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg>' + '</div></a>';
     }
     function go() {
       fetch('/api/roads', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
