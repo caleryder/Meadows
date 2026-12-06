@@ -222,6 +222,11 @@ a.rd:active { background: var(--well); }
 /* Outlook */
 .outlook p { margin: 0 0 10px; font-size: 16px; line-height: 1.5; font-weight: var(--wn); }
 .outlook p:last-child { margin-bottom: 0; }
+.outlook .ol-g { font-size: 20px; line-height: 1.35; margin-bottom: 12px; }
+.outlook p { color: var(--ink); }
+.ol-i { display: inline-block; vertical-align: -3px; margin-left: 4px; color: var(--acc-ink); }
+.ol-i svg { width: 20px; height: 20px; }
+.ol-i.src-t { text-decoration: none; }
 /* Song */
 .player { display: flex; flex-direction: column; gap: 18px; }
 .player-row { display: flex; align-items: center; gap: 16px; }
@@ -480,9 +485,8 @@ a.rd:active { background: var(--well); }
 <section aria-labelledby="h-out" id="outlook-sec">
 <div class="sh"><h2 id="h-out">Outlook</h2></div>
 <div class="outlook" id="outlook">
-<p>Dry through Monday, <span class="ol-n">highs 32 to 36°F, lows 22 to 26°F</span>.</p>
-<p>Rain is likely Tuesday through Wednesday, <span class="ol-n">highs 38 to 42°F, lows 32 to 35°F</span>.</p>
-<p>Snow is likely Thursday through next Saturday, <span class="ol-n">about 14 to 30 in</span>.</p>
+<p class="ol-g">Snow looks likely later next week.</p>
+<p>It stays dry through Monday. Then a milder, wetter system brings rain Tuesday through Wednesday. After that it turns colder and snow is likely Thursday through next Saturday. <span class="ol-n ol-i" aria-hidden="false"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 9v5M10 6v1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></span></p>
 </div>
 </section>
 
@@ -657,7 +661,7 @@ a.rd:active { background: var(--well); }
     'Wind-Forecast': [NOAA, 'Wind, forecast', grid + 'Sustained wind for the current hour.'],
     'Temp-Observed': [SNO, 'Temp, observed', 'Air temperature at 5,380 ft from the latest hourly reading. Run by the USDA Natural Resources Conservation Service.'],
     'Precip-Observed': [SNO, 'Precip, observed', 'Liquid precipitation measured over the past 6 hours at 5,380 ft. Run by the USDA Natural Resources Conservation Service.'],
-    'Outlook': [EC, 'Outlook numbers', 'Computed for the base area at 5,380 ft from the 50 runs of the European ensemble. Snow totals show the middle half of the runs, so about a quarter of runs are lower and a quarter higher. Temperatures are the typical daily high and low across the runs. Updated hourly.'],
+    'Outlook': [EC, 'Outlook', 'Written from the 50 runs of the European ensemble forecast for the base area at 5,380 ft. It counts how many runs bring snow or rain on each day, so more agreement means more confident wording. Updated hourly.'],
     'Temp-Observed-nwac': [NWACB, 'Temp, observed', 'Air temperature at the Meadows Base station, 5,380 ft, from the latest hourly reading. Used when the SNOTEL station is not reporting.'],
     'Precip-Observed-nwac': [NWACB, 'Precip, observed', 'Precipitation measured at the Meadows Base station, 5,380 ft, over the past 6 hours. Used when the SNOTEL station is not reporting.'],
     'Wind-Observed': [NWAC, 'Wind, observed', 'Sustained wind from the latest hourly reading. This sensor is at 6,540 ft, higher than the base, so expect it to run stronger than the base forecast.']
@@ -899,7 +903,7 @@ a.rd:active { background: var(--well); }
     var el = document.getElementById('outlook'), sec = document.getElementById('outlook-sec'); if (!el) return;
     function go() {
       fetch('/api/outlook', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (d) { el.innerHTML = d.lines.map(function (l) { return '<p>' + esc(l).replace(/\[\[(.*?)\]\]/g, '<span class="ol-n">$1</span>') + '</p>'; }).join(''); sec.style.display = ''; })
+        .then(function (d) { el.innerHTML = '<p class="ol-g">' + esc(d.lines[0]) + '</p><p>' + esc(d.lines[1] || '') + ' <span class="ol-n ol-i"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 9v5M10 6v1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></span></p>'; sec.style.display = ''; })
         .catch(function () { sec.style.display = 'none'; });
     }
     sec.style.display = 'none'; go(); setInterval(go, 60 * 60 * 1000);
