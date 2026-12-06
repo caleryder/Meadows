@@ -703,8 +703,10 @@ h3 { margin: 0; font-size: 16px; font-weight: var(--wn); letter-spacing: 0; text
     var c = d.compare, r = '<div class="th">Metric</div><div class="th">Forecast</div><div class="th">Observed</div><div class="th">Match</div>';
     if (c.temp) r += '<div class="m">Temp</div><div>' + c.temp.forecast + '°F</div><div>' + c.temp.observed + '°F</div><div class="match' + (c.temp.close ? '' : ' miss') + '">' + (c.temp.close ? ICON.chk + 'Close' : ICON.warn + 'Off by ' + Math.abs(c.temp.diff) + '°F') + '</div>';
     else r += '<div class="m">Temp</div><div>' + d.now.tempF + '°F</div><div class="na">n/a</div><div><span class="pill">No reading</span></div>';
-    if (c.precip) r += '<div class="m">Precip</div><div>' + fmt(c.precip.forecast) + ' in</div><div>' + fmt(c.precip.observed) + ' in</div><div class="match' + (c.precip.close ? '' : ' miss') + '">' + (c.precip.close ? ICON.chk + 'Close' : ICON.warn + 'Off by ' + fmt(Math.abs(c.precip.diff)) + ' in') + '</div>';
-    else r += '<div class="m">Precip</div><div class="na">n/a</div><div class="na">n/a</div><div><span class="pill">No reading</span></div>';
+    var nx = c.precipNext6 != null ? fmt(c.precipNext6) + ' in <span class="na">next 6h</span>' : '<span class="na">n/a</span>';
+    if (c.precip && c.precip.close != null) r += '<div class="m">Precip</div><div>' + fmt(c.precip.forecast) + ' in</div><div>' + fmt(c.precip.observed) + ' in</div><div class="match' + (c.precip.close ? '' : ' miss') + '">' + (c.precip.close ? ICON.chk + 'Close' : ICON.warn + 'Off by ' + fmt(Math.abs(c.precip.diff)) + ' in') + '</div>';
+    else if (c.precip) r += '<div class="m">Precip</div><div>' + nx + '</div><div>' + fmt(c.precip.observed) + ' in <span class="na">past 6h</span></div><div><span class="pill">No past forecast</span></div>';
+    else r += '<div class="m">Precip</div><div>' + nx + '</div><div class="na">n/a</div><div><span class="pill">No reading</span></div>';
     r += '<div class="m">Wind</div><div>' + d.now.windMph + ' mph</div><div class="na">n/a</div><div><span class="pill">Needs NWAC</span></div>';
     return r;
   }
