@@ -175,7 +175,7 @@
     var el = document.getElementById('roads'); if (!el) return;
     function row(r) {
       var st = r.status === 'red' ? 'red' : r.status === 'green' ? '' : 'na', word = r.status === 'red' ? 'Red' : r.status === 'green' ? 'Green' : 'Unavailable';
-      return '<a class="rd" href="https://tripcheck.com" target="_blank" rel="noopener"><div class="rd-t"><div class="rd-n">' + esc(r.name) + '</div><div class="rd-d">' + esc(r.sub) + '</div></div><div class="rd-r"><div class="rd-s ' + st + '"><i></i>' + word + '</div>' + '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg>' + '</div></a>';
+      return '<a class="rd" href="https://tripcheck.com" target="_blank" rel="noopener"><div class="rd-t"><div class="rd-n">' + esc(r.name) + '</div><div class="rd-d">' + esc(r.sub) + (r.status === 'red' && r.reasons && r.reasons.length ? ', ' + esc(r.reasons.join('. ')) : '') + '</div></div><div class="rd-r"><div class="rd-s ' + st + '"><i></i>' + word + '</div>' + '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg>' + '</div></a>';
     }
     function go() {
       fetch('/api/roads', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
