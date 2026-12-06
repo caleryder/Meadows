@@ -2,7 +2,7 @@
 const { summarize } = require('../lib/outlook');
 const UA = process.env.NWS_USER_AGENT || 'MeadowsConditionsPage';
 const URL_ = 'https://ensemble-api.open-meteo.com/v1/ensemble?latitude=45.33&longitude=-121.67&elevation=1640'
-  + '&hourly=snowfall,precipitation&models=ecmwf_ifs025&forecast_days=10&timezone=America%2FLos_Angeles';
+  + '&hourly=snowfall,precipitation,temperature_2m&models=ecmwf_ifs025&forecast_days=10&timezone=America%2FLos_Angeles';
 module.exports = async (req, res) => {
   try {
     const r = await fetch(URL_, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MeadowsConditionsPage; +' + UA + ')', Accept: '*/*' } });

@@ -191,7 +191,7 @@
     var el = document.getElementById('outlook'), sec = document.getElementById('outlook-sec'); if (!el) return;
     function go() {
       fetch('/api/outlook', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (d) { el.innerHTML = d.lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join(''); sec.style.display = ''; })
+        .then(function (d) { el.innerHTML = d.lines.map(function (l) { return '<p>' + esc(l).replace(/\[\[(.*?)\]\]/g, '<span class="ol-n">$1</span>') + '</p>'; }).join(''); sec.style.display = ''; })
         .catch(function () { sec.style.display = 'none'; });
     }
     sec.style.display = 'none'; go(); setInterval(go, 60 * 60 * 1000);

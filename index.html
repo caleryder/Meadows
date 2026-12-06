@@ -480,9 +480,9 @@ a.rd:active { background: var(--well); }
 <section aria-labelledby="h-out" id="outlook-sec">
 <div class="sh"><h2 id="h-out">Outlook</h2></div>
 <div class="outlook" id="outlook">
-<p>Dry through Monday.</p>
-<p>Rain is likely Tuesday through Wednesday.</p>
-<p>Snow is likely Thursday through next Saturday.</p>
+<p>Dry through Monday, <span class="ol-n">highs 32 to 36°F, lows 22 to 26°F</span>.</p>
+<p>Rain is likely Tuesday through Wednesday, <span class="ol-n">highs 38 to 42°F, lows 32 to 35°F</span>.</p>
+<p>Snow is likely Thursday through next Saturday, <span class="ol-n">about 14 to 30 in</span>.</p>
 </div>
 </section>
 
@@ -647,6 +647,7 @@ a.rd:active { background: var(--well); }
 (function () {
   var NOAA = { n: 'NOAA National Weather Service', u: 'https://forecast.weather.gov/zipcity.php?inputstring=97028', l: 'Open NOAA forecast' };
   var SNO = { n: 'SNOTEL station, Mt Hood Test Site (651)', u: 'https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=651', l: 'Open SNOTEL station' };
+  var EC = { n: 'ECMWF ensemble forecast (50 runs), via Open-Meteo', u: 'https://open-meteo.com/en/docs/ensemble-api', l: 'Open Open-Meteo' };
   var NWACB = { n: 'NWAC, Mt. Hood Meadows Base station', u: 'https://nwac.us/weather/stations/mt-hood-meadows', l: 'Open NWAC station' };
   var NWAC = { n: 'NWAC, Mt. Hood Meadows Blue station', u: 'https://nwac.us/weather/stations/mt-hood-meadows', l: 'Open NWAC station' };
   var grid = 'Hourly grid forecast for the base area (45.33 N, 121.67 W), adjusted to 5,380 ft. ';
@@ -656,6 +657,7 @@ a.rd:active { background: var(--well); }
     'Wind-Forecast': [NOAA, 'Wind, forecast', grid + 'Sustained wind for the current hour.'],
     'Temp-Observed': [SNO, 'Temp, observed', 'Air temperature at 5,380 ft from the latest hourly reading. Run by the USDA Natural Resources Conservation Service.'],
     'Precip-Observed': [SNO, 'Precip, observed', 'Liquid precipitation measured over the past 6 hours at 5,380 ft. Run by the USDA Natural Resources Conservation Service.'],
+    'Outlook': [EC, 'Outlook numbers', 'Computed for the base area at 5,380 ft from the 50 runs of the European ensemble. Snow totals show the middle half of the runs, so about a quarter of runs are lower and a quarter higher. Temperatures are the typical daily high and low across the runs. Updated hourly.'],
     'Temp-Observed-nwac': [NWACB, 'Temp, observed', 'Air temperature at the Meadows Base station, 5,380 ft, from the latest hourly reading. Used when the SNOTEL station is not reporting.'],
     'Precip-Observed-nwac': [NWACB, 'Precip, observed', 'Precipitation measured at the Meadows Base station, 5,380 ft, over the past 6 hours. Used when the SNOTEL station is not reporting.'],
     'Wind-Observed': [NWAC, 'Wind, observed', 'Sustained wind from the latest hourly reading. This sensor is at 6,540 ft, higher than the base, so expect it to run stronger than the base forecast.']
@@ -677,6 +679,7 @@ a.rd:active { background: var(--well); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('open')) close(); });
   // Which source key does this element belong to?
   function keyFor(t) {
+    if (t.closest('.ol-n')) return 'Outlook';
     var cell = t.closest('.cmp > div');
     if (cell && !cell.classList.contains('th') && !cell.classList.contains('m')) {
       var kids = [].slice.call(cell.parentNode.children), i = kids.indexOf(cell), col = i % 4;
@@ -685,7 +688,7 @@ a.rd:active { background: var(--well); }
     return null;
   }
   function mark() {
-    [].forEach.call(document.querySelectorAll('.cmp > div'), function (el) {
+    [].forEach.call(document.querySelectorAll('.cmp > div, .ol-n'), function (el) {
       var k = keyFor(el); var ok = k && (T[k]||T[k+'-nwac']) && !(el.classList.contains('na') || /^n\/a/.test(el.textContent.trim()));
       el.classList.toggle('src-t', !!ok);
       if (ok) { el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', el.textContent.trim() + ', show data source'); }
@@ -896,7 +899,7 @@ a.rd:active { background: var(--well); }
     var el = document.getElementById('outlook'), sec = document.getElementById('outlook-sec'); if (!el) return;
     function go() {
       fetch('/api/outlook', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (d) { el.innerHTML = d.lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join(''); sec.style.display = ''; })
+        .then(function (d) { el.innerHTML = d.lines.map(function (l) { return '<p>' + esc(l).replace(/\[\[(.*?)\]\]/g, '<span class="ol-n">$1</span>') + '</p>'; }).join(''); sec.style.display = ''; })
         .catch(function () { sec.style.display = 'none'; });
     }
     sec.style.display = 'none'; go(); setInterval(go, 60 * 60 * 1000);
