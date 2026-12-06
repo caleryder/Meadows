@@ -14,6 +14,28 @@ async function getJSON(url, headers = {}, timeoutMs = 8000) {
   return r.json();
 }
 
+// Converts the report generator CSV into the same shape the REST API returns.
+function csvToSnotel(text) {
+  const lines = text.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'));
+  if (lines.length < 2) return null;
+  const head = lines[0].split(',');
+  const ti = head.findIndex((h) => /temperature|air temp|tobs/i.test(h));
+  const pi = head.findIndex((h) => /precip|prec/i.test(h));
+  const tv = [], pv = [];
+  for (const l of lines.slice(1)) {
+    const c = l.split(',');
+    if (!/^\d{4}-\d\d-\d\d$/.test(c[0])) continue;
+    const date = `${c[0]} ${c[1]}`;
+    const t = ti >= 0 ? parseFloat(c[ti]) : NaN, p = pi >= 0 ? parseFloat(c[pi]) : NaN;
+    if (!isNaN(t)) tv.push({ date, value: t });
+    if (!isNaN(p)) pv.push({ date, value: p });
+  }
+  if (!tv.length && !pv.length) return null;
+  return [{ stationTriplet: STATION, data: [
+    { stationElement: { elementCode: 'TOBS' }, values: tv },
+    { stationElement: { elementCode: 'PREC' }, values: pv } ] }];
+}
+
 module.exports = async (req, res) => {
   try {
     const point = await getJSON(`https://api.weather.gov/points/${LAT},${LON}`);
@@ -24,14 +46,21 @@ module.exports = async (req, res) => {
     const snotelUrl = (back) => 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data'
       + `?stationTriplets=${encodeURIComponent(STATION)}&elements=TOBS,PREC&duration=HOURLY`
       + `&beginDate=${day(Date.now() - back * 3600e3)}&endDate=${day(Date.now())}`;
-    // The USDA server is slow and sometimes times out (504). Try a wide window, then a narrow one.
+    // The USDA REST service often times out (504). Try it briefly, then fall back to the report generator CSV.
     let snotelStatus = 'ok';
+    const csvUrl = 'https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/hourly/'
+      + `${encodeURIComponent(STATION)}%7Cid=%22%22%7Cname/-36,0/TOBS::value,PREC::value`;
     const getSnotel = async () => {
-      const tries = [[24, 18000], [0, 12000]]; // the USDA server can take 10+ seconds
-      for (const [back, ms] of tries) {
-        try { snotelStatus = 'ok'; return await getJSON(snotelUrl(back), {}, ms); }
-        catch (e) { snotelStatus = String(e.message || e); }
-      }
+      const errs = [];
+      try { return await getJSON(snotelUrl(24), {}, 8000); } catch (e) { errs.push('rest: ' + (e.message || e)); }
+      try {
+        const r = await fetch(csvUrl, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': UA } });
+        if (!r.ok) throw new Error(`${r.status} from csv`);
+        const out = csvToSnotel(await r.text());
+        if (out) { snotelStatus = 'ok (csv)'; return out; }
+        throw new Error('csv had no rows');
+      } catch (e) { errs.push('csv: ' + (e.message || e)); }
+      snotelStatus = errs.join('; ');
       return null;
     };
     const [grid, hourly, snotel] = await Promise.all([
