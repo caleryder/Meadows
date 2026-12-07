@@ -321,6 +321,8 @@ a.rd:active { background: var(--well); }
 .bar-track span { display: block; height: 1px; width: 40%; background: var(--acc); }
 .times { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-2); margin-top: -8px; }
 
+.views { margin: 0; font-size: 11px; color: var(--ink-2); line-height: 1.6; padding-top: 16px; font-variant-numeric: tabular-nums; }
+.views + .foot { margin-top: 0; padding-top: 2px; }
 .foot { font-size: 11px; color: var(--ink-2); line-height: 1.6; padding-top: 16px; }
 
 .now-temp, .facts .v, .num { font-family: var(--fnum, var(--font)); }
@@ -563,6 +565,7 @@ a.rd:active { background: var(--well); }
 </nav>
 </section>
 
+<p class="views" id="views">Views: 128</p>
 <p class="foot">Forecast: NOAA National Weather Service, base-area grid point. Webcams: Mt. Hood Meadows. Not for safety or avalanche decisions.</p>
 </main>
 <script>
@@ -1022,6 +1025,24 @@ a.rd:active { background: var(--well); }
         pic.src = '/cams/' + id + '-' + k + '.jpg?v=' + encodeURIComponent(have[k]); pic.style.display = 'block';
       });
     });
+  })();
+
+
+  // View counter. Not counted: the owner (opens the page once with ?owner on each device, or picked Cale in Who's going), and repeat loads in the same browser tab session.
+  (function views() {
+    var el = $('views'); if (!el) return;
+    el.hidden = true;
+    var skip = false;
+    try {
+      if (/[?&]owner\b/.test(location.search)) localStorage.setItem('no-count', '1');
+      skip = localStorage.getItem('no-count') === '1' || JSON.parse(localStorage.getItem('wg-me') || 'null') === 'Cale';
+    } catch (e) {}
+    var counted = false; try { counted = sessionStorage.getItem('counted') === '1'; } catch (e) {}
+    var post = !skip && !counted;
+    fetch('/api/views', { method: post ? 'POST' : 'GET', cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      if (post) { try { sessionStorage.setItem('counted', '1'); } catch (e) {} }
+      el.textContent = 'Views: ' + Number(j.views).toLocaleString('en-US'); el.hidden = false;
+    }).catch(function () {});
   })();
 
   // Road conditions: red or green from /api/roads

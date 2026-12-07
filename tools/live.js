@@ -159,6 +159,24 @@
     });
   })();
 
+
+  // View counter. Not counted: the owner (opens the page once with ?owner on each device, or picked Cale in Who's going), and repeat loads in the same browser tab session.
+  (function views() {
+    var el = $('views'); if (!el) return;
+    el.hidden = true;
+    var skip = false;
+    try {
+      if (/[?&]owner\b/.test(location.search)) localStorage.setItem('no-count', '1');
+      skip = localStorage.getItem('no-count') === '1' || JSON.parse(localStorage.getItem('wg-me') || 'null') === 'Cale';
+    } catch (e) {}
+    var counted = false; try { counted = sessionStorage.getItem('counted') === '1'; } catch (e) {}
+    var post = !skip && !counted;
+    fetch('/api/views', { method: post ? 'POST' : 'GET', cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      if (post) { try { sessionStorage.setItem('counted', '1'); } catch (e) {} }
+      el.textContent = 'Views: ' + Number(j.views).toLocaleString('en-US'); el.hidden = false;
+    }).catch(function () {});
+  })();
+
   // Road conditions: red or green from /api/roads
   (function roads() {
     var el = document.getElementById('roads'); if (!el) return;
