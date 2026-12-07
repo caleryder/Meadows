@@ -1,6 +1,6 @@
 /* Live data: fetches /api/conditions and draws the numbers, charts and table. */
 (function () {
-  var K = 1.5, H = 120 * K, W = 340, COL = W / 3;
+  var K = 1.5, H = 120 * K, W = 340, COL = W / 5;
   var ICON = __ICONS__;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -22,18 +22,18 @@
   function grid(ticks) {
     var s = '<rect class="today" x="0" y="0" width="' + COL.toFixed(2) + '" height="' + H + '"/>';
     ticks.forEach(function (t) { var y = t[0] * K; if (y < H) s += '<line class="hl" x1="0" y1="' + y.toFixed(1) + '" x2="' + W + '" y2="' + y.toFixed(1) + '"/>'; });
-    [COL, 2 * COL].forEach(function (x) { s += '<line class="vl" x1="' + x.toFixed(2) + '" y1="0" x2="' + x.toFixed(2) + '" y2="' + H + '"/>'; });
-    [COL / 2, 1.5 * COL, 2.5 * COL].forEach(function (x) { s += '<line class="vl tk" x1="' + x.toFixed(2) + '" y1="' + (H - 6) + '" x2="' + x.toFixed(2) + '" y2="' + H + '"/>'; });
+    [1, 2, 3, 4].map(function (k) { return k * COL; }).forEach(function (x) { s += '<line class="vl" x1="' + x.toFixed(2) + '" y1="0" x2="' + x.toFixed(2) + '" y2="' + H + '"/>'; });
+    [0.5, 1.5, 2.5, 3.5, 4.5].map(function (k) { return k * COL; }).forEach(function (x) { s += '<line class="vl tk" x1="' + x.toFixed(2) + '" y1="' + (H - 6) + '" x2="' + x.toFixed(2) + '" y2="' + H + '"/>'; });
     return s + '<line class="base" x1="0" y1="' + H + '" x2="' + W + '" y2="' + H + '"/>';
   }
   function axis() {
-    var items = [[0, 'AM', 'l'], [100 / 6, 'PM', ''], [100 / 3, 'AM', ''], [50, 'PM', ''], [200 / 3, 'AM', ''], [500 / 6, 'PM', ''], [100, 'AM', 'r']];
+    var items = [[0, 'AM', 'l']]; for (var k = 0; k < 5; k++) { items.push([(k + 0.5) * 20, 'PM', '']); items.push([(k + 1) * 20, 'AM', k === 4 ? 'r' : '']); }
     return '<div class="axis" aria-hidden="true">' + items.map(function (it) {
       return '<span class="t ' + it[2] + '" style="left:' + it[0].toFixed(3) + '%">' + (it[1] === 'PM' ? ICON.sun : ICON.moon) + '</span>';
     }).join('') + '</div>';
   }
   function days(labels) {
-    var pos = [[100 / 6, ' today-l'], [50, ''], [500 / 6, '']];
+    var pos = [[10, ' today-l'], [30, ''], [50, ''], [70, ''], [90, '']];
     return '<div class="days" aria-hidden="true">' + pos.map(function (p, i) { return '<span class="d' + p[1] + '" style="left:' + p[0].toFixed(3) + '%">' + esc(labels[i]) + '</span>'; }).join('') + '</div>';
   }
   function ylabs(ticks) {
@@ -53,9 +53,9 @@
       stats.map(function (s) { return '<div class="stat"><div class="num">' + s[0] + '</div><div class="cap">' + s[1] + '</div></div>'; }).join('') +
       '</div><div class="legend">' + legend + '</div>' + days(labels) + '<div class="plot">' + ylabs(ticks) + svg + '</div>' + axis() + (extra || '') + '</div>';
   }
-  // x for hour i of 72 (0 = first midnight, 72 = last midnight)
-  function hx(i) { return i / 72 * W; }
-  function every3(hours, f) { var out = []; for (var i = 0; i <= 72; i += 3) { var v = f(hours[i]); if (v != null) out.push([hx(i), v]); } return out; }
+  // x for hour i of 120 (0 = first midnight, 120 = last midnight)
+  function hx(i) { return i / 120 * W; }
+  function every3(hours, f) { var out = []; for (var i = 0; i <= 120; i += 3) { var v = f(hours[i]); if (v != null) out.push([hx(i), v]); } return out; }
 
   function tempChart(d) {
     var all = []; d.hours.forEach(function (h) { if (h.tempF != null) all.push(h.tempF); if (h.feelsF != null) all.push(h.feelsF); });
@@ -66,13 +66,13 @@
     ticks = ticks.filter(function (x) { return x[0] > 1 && x[0] < 119; });
     var air = every3(d.hours, function (h) { return h.tempF == null ? null : y(h.tempF); }), feel = every3(d.hours, function (h) { return h.feelsF == null ? null : y(h.feelsF); });
     var frz = (32 <= hi && 32 >= lo) ? '<line class="frz" x1="0" y1="' + y(32).toFixed(1) + '" x2="' + W + '" y2="' + y(32).toFixed(1) + '"/>' : '';
-    var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Temperature for the next three days with air temperature, feels-like, and a dotted 32 degree freezing line">' +
+    var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Temperature for the next five days with air temperature, feels-like, and a dotted 32 degree freezing line">' +
       grid(ticks) + frz + '<path class="ln-ink2" d="' + smooth(feel) + '"/><path class="ln-ink" d="' + smooth(air) + '"/></svg>';
     return block('Temperature (°F)', '<span>' + sw('ln-ink') + 'Air temp</span><span>' + sw('ln-ink2') + 'Feels like</span>',
       [[d.stats.highF + '°', 'High'], [d.stats.lowF + '°', 'Low']], svg, ticks, d.dayLabels);
   }
   function snowChart(d) {
-    var N = 9, SLOT = W / N, BW = 22;
+    var N = 15, SLOT = W / N, BW = 13;
     var mx = Math.max.apply(null, d.periods.map(function (p) { return p.inches; }));
     var step = nice(mx, [1, 2, 2.5, 5, 10, 20, 25, 50]), top = step * 4;
     var ticks = [0, 1, 2, 3, 4].map(function (i) { var v = step * i; return [120 - 30 * i, fmt(v), (i * 25) + '%']; });
@@ -97,7 +97,7 @@
     var ticks = [0, 1, 2, 3, 4].map(function (i) { return [120 - 30 * i, fmt(step * i), null]; });
     var y = function (m) { return K * 120 * (1 - m / top); };
     var sus = every3(d.hours, function (h) { return h.windMph == null ? null : y(h.windMph); }), gust = every3(d.hours, function (h) { return h.gustMph == null ? null : y(h.gustMph); });
-    var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Wind for the next three days with sustained speed and dashed gusts">' + grid(ticks) + '<path class="ln-dash2" d="' + smooth(gust) + '"/><path class="ln-ink" d="' + smooth(sus) + '"/></svg>';
+    var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Wind for the next five days with sustained speed and dashed gusts">' + grid(ticks) + '<path class="ln-dash2" d="' + smooth(gust) + '"/><path class="ln-ink" d="' + smooth(sus) + '"/></svg>';
     return block('Wind (mph)', '<span>' + sw('ln-ink') + 'Sustained</span><span>' + sw('ln-dash2') + 'Gusts</span>', [[String(d.stats.peakGust), 'Peak gust']], svg, ticks, d.dayLabels);
   }
   function srcA(o) { return o && o.source === 'nwac' ? ' data-s="nwac"' : ''; }

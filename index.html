@@ -128,15 +128,15 @@ input[type=range] { width: 100%; accent-color: var(--acc-ink, #c2410c); margin: 
 .cam-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 10px; }
 .cam-name { margin-top: 0 !important; font-size: 14px; font-weight: var(--wn); letter-spacing: 0; text-transform: none; color: var(--ink-2); margin-top: 10px; }
 
-/* 72 hours */
+/* 5 days */
 .fc-body { display: flex; flex-direction: column; gap: 64px; }
 .chart-block { display: flex; flex-direction: column; }
 .chart-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 0; }
 h3 { margin: 0; font-size: 16px; font-weight: var(--wn); letter-spacing: 0; text-transform: none; line-height: 1.3; }
-.legend { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px 16px; font-size: 11px; color: var(--ink-2); margin: 0 0 14px; }
+.legend { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin: 0 0 14px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.legend svg { width: 10px; height: 10px; flex: 0 0 auto; }
-.legend svg[viewBox="0 0 16 10"] { width: 16px; }
+.legend svg { width: 12px; height: 12px; flex: 0 0 auto; }
+.legend svg[viewBox="0 0 16 10"] { width: 20px; }
 .stats { display: flex; gap: 36px; padding: 22px 0 16px; }
 .num { font-size: 60px; font-weight: calc(var(--wn, 400) + 100); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .stat { display: flex; align-items: flex-end; gap: 10px; }
@@ -532,7 +532,7 @@ a.rd:active { background: var(--well); }
 </section>
 
 <section aria-labelledby="h-fc">
-<div class="sh"><h2 id="h-fc">Next 72 hours (NOAA)</h2></div>
+<div class="sh"><h2 id="h-fc">Next 5 days (NOAA)</h2></div>
 <div class="fc-body">
 <div id="b1"></div>
 <div id="b2"></div>
@@ -863,7 +863,7 @@ a.rd:active { background: var(--well); }
 <script>
 /* Live data: fetches /api/conditions and draws the numbers, charts and table. */
 (function () {
-  var K = 1.5, H = 120 * K, W = 340, COL = W / 3;
+  var K = 1.5, H = 120 * K, W = 340, COL = W / 5;
   var ICON = {"sun": "<svg viewBox=\"0 0 16 16\" aria-label=\"12 PM\" role=\"img\"><circle cx=\"8\" cy=\"8\" r=\"3.2\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1\"/><path d=\"M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\"/></svg>", "moon": "<svg viewBox=\"0 0 16 16\" aria-label=\"12 AM\" role=\"img\"><path d=\"M12.5 10.2A5.2 5.2 0 0 1 5.8 3.5a5.2 5.2 0 1 0 6.7 6.7z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>", "chk": "<svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M2 6.5l2.6 2.6L10 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.85\"/></svg>", "warn": "<svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M6 10.5V2M2.6 5.4L6 2l3.4 3.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "snow": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path class=\"cloud\" d=\"M15 28a6.5 6.5 0 0 1-.9-12.9A10 10 0 0 1 33.6 13.4 7.3 7.3 0 0 1 35 28z\"/><g class=\"flake\"><path d=\"M11 33v10M6.7 35.5l8.6 5M15.3 35.5l-8.6 5\"/><path d=\"M24 36v10M19.7 38.5l8.6 5M28.3 38.5l-8.6 5\" transform=\"translate(0,-1)\"/><path d=\"M37 33v10M32.7 35.5l8.6 5M41.3 35.5l-8.6 5\"/></g></svg>", "cloud": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path class=\"cloud\" d=\"M15 34a6.5 6.5 0 0 1-.9-12.9A10 10 0 0 1 33.6 19.4 7.3 7.3 0 0 1 35 34z\"/></svg>", "rain": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path class=\"cloud\" d=\"M15 28a6.5 6.5 0 0 1-.9-12.9A10 10 0 0 1 33.6 13.4 7.3 7.3 0 0 1 35 28z\"/><g class=\"flake\"><path d=\"M13 34l-2 8M24 34l-2 8M35 34l-2 8\"/></g></svg>", "sun2": "", "clear": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><g class=\"flake\"><circle cx=\"24\" cy=\"24\" r=\"8\"/><path d=\"M24 6v6M24 36v6M6 24h6M36 24h6M11.3 11.3l4.2 4.2M32.5 32.5l4.2 4.2M11.3 36.7l4.2-4.2M32.5 15.5l4.2-4.2\"/></g></svg>"};
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -885,18 +885,18 @@ a.rd:active { background: var(--well); }
   function grid(ticks) {
     var s = '<rect class="today" x="0" y="0" width="' + COL.toFixed(2) + '" height="' + H + '"/>';
     ticks.forEach(function (t) { var y = t[0] * K; if (y < H) s += '<line class="hl" x1="0" y1="' + y.toFixed(1) + '" x2="' + W + '" y2="' + y.toFixed(1) + '"/>'; });
-    [COL, 2 * COL].forEach(function (x) { s += '<line class="vl" x1="' + x.toFixed(2) + '" y1="0" x2="' + x.toFixed(2) + '" y2="' + H + '"/>'; });
-    [COL / 2, 1.5 * COL, 2.5 * COL].forEach(function (x) { s += '<line class="vl tk" x1="' + x.toFixed(2) + '" y1="' + (H - 6) + '" x2="' + x.toFixed(2) + '" y2="' + H + '"/>'; });
+    [1, 2, 3, 4].map(function (k) { return k * COL; }).forEach(function (x) { s += '<line class="vl" x1="' + x.toFixed(2) + '" y1="0" x2="' + x.toFixed(2) + '" y2="' + H + '"/>'; });
+    [0.5, 1.5, 2.5, 3.5, 4.5].map(function (k) { return k * COL; }).forEach(function (x) { s += '<line class="vl tk" x1="' + x.toFixed(2) + '" y1="' + (H - 6) + '" x2="' + x.toFixed(2) + '" y2="' + H + '"/>'; });
     return s + '<line class="base" x1="0" y1="' + H + '" x2="' + W + '" y2="' + H + '"/>';
   }
   function axis() {
-    var items = [[0, 'AM', 'l'], [100 / 6, 'PM', ''], [100 / 3, 'AM', ''], [50, 'PM', ''], [200 / 3, 'AM', ''], [500 / 6, 'PM', ''], [100, 'AM', 'r']];
+    var items = [[0, 'AM', 'l']]; for (var k = 0; k < 5; k++) { items.push([(k + 0.5) * 20, 'PM', '']); items.push([(k + 1) * 20, 'AM', k === 4 ? 'r' : '']); }
     return '<div class="axis" aria-hidden="true">' + items.map(function (it) {
       return '<span class="t ' + it[2] + '" style="left:' + it[0].toFixed(3) + '%">' + (it[1] === 'PM' ? ICON.sun : ICON.moon) + '</span>';
     }).join('') + '</div>';
   }
   function days(labels) {
-    var pos = [[100 / 6, ' today-l'], [50, ''], [500 / 6, '']];
+    var pos = [[10, ' today-l'], [30, ''], [50, ''], [70, ''], [90, '']];
     return '<div class="days" aria-hidden="true">' + pos.map(function (p, i) { return '<span class="d' + p[1] + '" style="left:' + p[0].toFixed(3) + '%">' + esc(labels[i]) + '</span>'; }).join('') + '</div>';
   }
   function ylabs(ticks) {
@@ -916,9 +916,9 @@ a.rd:active { background: var(--well); }
       stats.map(function (s) { return '<div class="stat"><div class="num">' + s[0] + '</div><div class="cap">' + s[1] + '</div></div>'; }).join('') +
       '</div><div class="legend">' + legend + '</div>' + days(labels) + '<div class="plot">' + ylabs(ticks) + svg + '</div>' + axis() + (extra || '') + '</div>';
   }
-  // x for hour i of 72 (0 = first midnight, 72 = last midnight)
-  function hx(i) { return i / 72 * W; }
-  function every3(hours, f) { var out = []; for (var i = 0; i <= 72; i += 3) { var v = f(hours[i]); if (v != null) out.push([hx(i), v]); } return out; }
+  // x for hour i of 120 (0 = first midnight, 120 = last midnight)
+  function hx(i) { return i / 120 * W; }
+  function every3(hours, f) { var out = []; for (var i = 0; i <= 120; i += 3) { var v = f(hours[i]); if (v != null) out.push([hx(i), v]); } return out; }
 
   function tempChart(d) {
     var all = []; d.hours.forEach(function (h) { if (h.tempF != null) all.push(h.tempF); if (h.feelsF != null) all.push(h.feelsF); });
@@ -929,13 +929,13 @@ a.rd:active { background: var(--well); }
     ticks = ticks.filter(function (x) { return x[0] > 1 && x[0] < 119; });
     var air = every3(d.hours, function (h) { return h.tempF == null ? null : y(h.tempF); }), feel = every3(d.hours, function (h) { return h.feelsF == null ? null : y(h.feelsF); });
     var frz = (32 <= hi && 32 >= lo) ? '<line class="frz" x1="0" y1="' + y(32).toFixed(1) + '" x2="' + W + '" y2="' + y(32).toFixed(1) + '"/>' : '';
-    var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Temperature for the next three days with air temperature, feels-like, and a dotted 32 degree freezing line">' +
+    var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Temperature for the next five days with air temperature, feels-like, and a dotted 32 degree freezing line">' +
       grid(ticks) + frz + '<path class="ln-ink2" d="' + smooth(feel) + '"/><path class="ln-ink" d="' + smooth(air) + '"/></svg>';
     return block('Temperature (°F)', '<span>' + sw('ln-ink') + 'Air temp</span><span>' + sw('ln-ink2') + 'Feels like</span>',
       [[d.stats.highF + '°', 'High'], [d.stats.lowF + '°', 'Low']], svg, ticks, d.dayLabels);
   }
   function snowChart(d) {
-    var N = 9, SLOT = W / N, BW = 22;
+    var N = 15, SLOT = W / N, BW = 13;
     var mx = Math.max.apply(null, d.periods.map(function (p) { return p.inches; }));
     var step = nice(mx, [1, 2, 2.5, 5, 10, 20, 25, 50]), top = step * 4;
     var ticks = [0, 1, 2, 3, 4].map(function (i) { var v = step * i; return [120 - 30 * i, fmt(v), (i * 25) + '%']; });
@@ -960,7 +960,7 @@ a.rd:active { background: var(--well); }
     var ticks = [0, 1, 2, 3, 4].map(function (i) { return [120 - 30 * i, fmt(step * i), null]; });
     var y = function (m) { return K * 120 * (1 - m / top); };
     var sus = every3(d.hours, function (h) { return h.windMph == null ? null : y(h.windMph); }), gust = every3(d.hours, function (h) { return h.gustMph == null ? null : y(h.gustMph); });
-    var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Wind for the next three days with sustained speed and dashed gusts">' + grid(ticks) + '<path class="ln-dash2" d="' + smooth(gust) + '"/><path class="ln-ink" d="' + smooth(sus) + '"/></svg>';
+    var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Wind for the next five days with sustained speed and dashed gusts">' + grid(ticks) + '<path class="ln-dash2" d="' + smooth(gust) + '"/><path class="ln-ink" d="' + smooth(sus) + '"/></svg>';
     return block('Wind (mph)', '<span>' + sw('ln-ink') + 'Sustained</span><span>' + sw('ln-dash2') + 'Gusts</span>', [[String(d.stats.peakGust), 'Peak gust']], svg, ticks, d.dayLabels);
   }
   function srcA(o) { return o && o.source === 'nwac' ? ' data-s="nwac"' : ''; }
