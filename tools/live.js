@@ -87,7 +87,7 @@
       if (d.periods[d.periods.length - 1].pop != null) line.push([W, line[line.length - 1][1]]);
     }
     var svg = '<svg class="chart" ' + VB + ' role="img" aria-label="Snowfall bars in inches per eight hour period with a dashed chance of precipitation line">' + grid(ticks) + bars + '<path class="ln-dash" d="' + smooth(line) + '"/></svg>';
-    return block('Snow and precipitation', '<span>' + dot('d-grey') + 'Snowfall per period (in)</span><span>' + sw('ln-dash') + 'Chance of precip (0 to 100%)</span>',
+    return block('Snow and precipitation', '<span>' + dot('d-grey') + 'Snowfall per period (in)</span><span>' + sw('ln-dash') + 'Chance of precip (%)</span>',
       [[d.stats.peakPop + '%', 'Peak chance']], svg, ticks, d.dayLabels,
       '', ' rg');
   }
