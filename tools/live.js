@@ -150,23 +150,11 @@
         var id = KEYS[nm.textContent.trim().toLowerCase()], have = (id && meta[id]) || {};
         if (img) img.remove();
         var pic = document.createElement('img'); pic.alt = nm.textContent + ' webcam frame'; pic.style.display = 'none'; frame.appendChild(pic);
-        var row = document.createElement('div'); row.className = 'cam-slots';
-        var when = document.createElement('div'); when.className = 'cam-time';
         var keys = SLOTS.filter(function (x) { return have[x[0]]; });
         if (!keys.length) { if (id) { pic.src = '/cams/' + id + '-placeholder.jpg'; pic.style.display = 'block'; } return; }
         keys.sort(function (a, b) { return have[b[0]] < have[a[0]] ? -1 : 1; });
-        function show(k) {
-          pic.src = '/cams/' + id + '-' + k + '.jpg?v=' + encodeURIComponent(have[k]); pic.style.display = 'block';
-          var d = new Date(have[k]);
-          when.textContent = d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Los_Angeles' }) + ' ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' });
-          [].forEach.call(row.children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-k') === k)); });
-        }
-        SLOTS.forEach(function (x) {
-          var b = document.createElement('button'); b.type = 'button'; b.textContent = x[1]; b.setAttribute('data-k', x[0]);
-          if (!have[x[0]]) b.disabled = true; else b.addEventListener('click', function () { show(x[0]); });
-          row.appendChild(b);
-        });
-        box.appendChild(row); box.appendChild(when); show(keys[0][0]);
+        var k = keys[0][0];
+        pic.src = '/cams/' + id + '-' + k + '.jpg?v=' + encodeURIComponent(have[k]); pic.style.display = 'block';
       });
     });
   })();
