@@ -177,7 +177,8 @@ h3 { margin: 0; font-size: 16px; font-weight: var(--wn); letter-spacing: 0; text
 .chart-block .sub { margin-top: 10px; }
 
 /* Forecast vs observed: spec-sheet table */
-.cmp { display: grid; grid-template-columns: 0.85fr 1fr 1.05fr 1.6fr; align-items: center; font-size: 16px; }
+.cmp { display: grid; grid-template-columns: 0.75fr 1.1fr 1.1fr 1.45fr; align-items: center; font-size: 16px; }
+.cmp > div { white-space: nowrap; }
 .cmp > div { padding: 17px 8px 17px 0; border-bottom: 1px solid var(--line); display: flex; align-items: center; min-height: 58px; }
 .cmp > div:nth-last-child(-n+4) { border-bottom: 0; }
 .cmp .th { padding: 0 8px 12px 0; min-height: 0; font-size: 13px; font-weight: var(--wn); letter-spacing: 0; text-transform: none; color: var(--ink-2); border-bottom: 1px solid var(--line); }
@@ -207,7 +208,9 @@ a.rd:active { background: var(--well); }
 .rd-s.red i { background: #d03a2c; }
 .rd-s.na i { background: var(--line); }
 /* Source popup */
-.src-t { cursor: pointer; text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 6px; text-decoration-color: var(--acc); -webkit-tap-highlight-color: transparent; }
+.src-t { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.si { display: inline-flex; margin-left: 4px; color: var(--acc-ink); flex: 0 0 auto; }
+.si svg { width: 16px; height: 16px; }
 .src-ov { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.45); display: none; align-items: flex-end; justify-content: center; }
 .src-ov.open { display: flex; }
 .src-card { position: relative; width: 100%; max-width: 480px; background: var(--bg); color: var(--ink); padding: 26px 22px 28px; box-shadow: 0 -8px 30px rgba(0,0,0,.25); }
@@ -738,10 +741,15 @@ a.rd:active { background: var(--well); }
     }
     return null;
   }
+  var INFO = '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 9v5M10 6v1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>';
   function mark() {
     [].forEach.call(document.querySelectorAll('.cmp > div, .ol-n'), function (el) {
       var k = keyFor(el); var ok = k && (T[k]||T[k+'-nwac']) && !(el.classList.contains('na') || /^n\/a/.test(el.textContent.trim()));
       el.classList.toggle('src-t', !!ok);
+      if (el.classList.contains('ol-n')) return;
+      var ic = el.querySelector(':scope > .si');
+      if (ok && !ic) { ic = document.createElement('span'); ic.className = 'si'; ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = INFO; el.appendChild(ic); }
+      else if (!ok && ic) ic.remove();
       if (ok) { el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', el.textContent.trim() + ', show data source'); }
     });
   }
