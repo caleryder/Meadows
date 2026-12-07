@@ -225,9 +225,6 @@ a.rd:active { background: var(--well); }
 .outlook p { margin: 0 0 10px; font-size: 16px; line-height: 1.5; font-weight: var(--wn); }
 .outlook p:last-child { margin-bottom: 0; }
 .outlook p { color: var(--ink); }
-.ol-i { display: inline-block; vertical-align: -3px; margin-left: 4px; color: var(--acc-ink); }
-.ol-i svg { width: 20px; height: 20px; }
-.ol-i.src-t { text-decoration: none; }
 /* Who's going (prototype) */
 .wg-tgl { display: flex; align-items: center; justify-content: center; width: 100%; font: inherit; font-size: 17px; font-weight: var(--wn); color: var(--ink); background: none; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .wg-x { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -546,7 +543,7 @@ a.rd:active { background: var(--well); }
 <div class="sh"><h2 id="h-out">Outlook</h2></div>
 <div class="outlook" id="outlook">
 <p class="ol-g">Snow looks likely later next week.</p>
-<p>It stays dry through Monday. Then a milder, wetter system brings rain Tuesday through Wednesday. After that it turns colder and snow is likely Thursday through next Saturday. <span class="ol-n ol-i" aria-hidden="false"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 9v5M10 6v1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></span></p>
+<p><span class="ol-n src-n">It stays dry through Monday. Then a milder, wetter system brings rain Tuesday through Wednesday. After that it turns colder and snow is likely Thursday through next Saturday.</span></p>
 </div>
 </section>
 
@@ -1047,7 +1044,7 @@ a.rd:active { background: var(--well); }
     var el = document.getElementById('outlook'), sec = document.getElementById('outlook-sec'); if (!el) return;
     function go() {
       fetch('/api/outlook', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (d) { el.innerHTML = '<p class="ol-g">' + esc(d.lines[0]) + '</p><p>' + esc(d.lines[1] || '') + ' <span class="ol-n ol-i"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 9v5M10 6v1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></span></p>'; sec.style.display = ''; })
+        .then(function (d) { el.innerHTML = '<p class="ol-g">' + esc(d.lines[0]) + '</p><p><span class="ol-n src-n">' + esc(d.lines[1] || '') + '</span></p>'; sec.style.display = ''; })
         .catch(function () { sec.style.display = 'none'; });
     }
     sec.style.display = 'none'; go(); setInterval(go, 60 * 60 * 1000);
