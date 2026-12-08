@@ -37,6 +37,7 @@ for (const cam of CAMS) {
         }
         if (best) { let t = best; while (t.parentElement && t.parentElement !== document.body && /Total viewers|Concurrent/i.test(t.parentElement.innerText) && t.parentElement.innerText.length < 80) t = t.parentElement; t.style.display = 'none'; }
       });
+      console.log('HTML', await page.evaluate(() => document.documentElement.outerHTML.replace(/\s+/g, ' ').slice(0, 6000)));
       await page.screenshot({ path: `cams/${cam.id}-${SLOT}.jpg`, type: 'jpeg', quality: 82, clip: { x: 0, y: 0, width: 1280, height: 720 } });
       meta[cam.id] = Object.assign(meta[cam.id] || {}, { [SLOT]: new Date().toISOString() });
       saved++; console.log(cam.id, 'saved (page)');
