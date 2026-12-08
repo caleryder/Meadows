@@ -37,7 +37,11 @@ for (const cam of CAMS) {
         }
         if (best) { let t = best; while (t.parentElement && t.parentElement !== document.body && /Total viewers|Concurrent/i.test(t.parentElement.innerText) && t.parentElement.innerText.length < 80) t = t.parentElement; t.style.display = 'none'; }
       });
-      console.log('HTML', await page.evaluate(() => document.documentElement.outerHTML.replace(/\s+/g, ' ').slice(0, 6000)));
+      console.log('TREE', JSON.stringify(await page.evaluate(() => {
+        const out = [];
+        const walk = (root, d) => { for (const el of root.querySelectorAll('*')) { const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.width < 1280) out.push([el.tagName, (el.className && el.className.baseVal === undefined ? String(el.className) : '').slice(0, 40), (el.children.length ? '' : (el.innerText || '')).slice(0, 20), Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), d]); if (el.shadowRoot) walk(el.shadowRoot, d + 1); } };
+        walk(document, 0); return out.slice(0, 60);
+      })));
       await page.screenshot({ path: `cams/${cam.id}-${SLOT}.jpg`, type: 'jpeg', quality: 82, clip: { x: 0, y: 0, width: 1280, height: 720 } });
       meta[cam.id] = Object.assign(meta[cam.id] || {}, { [SLOT]: new Date().toISOString() });
       saved++; console.log(cam.id, 'saved (page)');
