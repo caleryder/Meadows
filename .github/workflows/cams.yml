@@ -1,13 +1,16 @@
 name: Capture webcams
 on:
   schedule:
-    # UTC. Covers 6am, 12pm and 6pm Pacific in both standard and daylight time.
-    # scripts/slot.mjs checks the real Pacific hour, and extra runs do nothing.
-    - cron: '5 13,14,19,20,1,2 * * *'
+    # UTC. Covers 6am, 12pm, 3:30pm and 6pm Pacific in both standard and daylight time.
+    # scripts/slot.mjs checks the real Pacific time, and extra runs do nothing.
+    # Extra :35 runs are backups, because GitHub sometimes skips or delays scheduled runs.
+    - cron: '5,35 13,14,19,20,1,2 * * *'
+    - cron: '35 22,23 * * *'
+    - cron: '5 0 * * *'
   workflow_dispatch:
     inputs:
       slot:
-        description: 'Force a slot (06, 12 or 18). Leave blank to use the current time.'
+        description: 'Force a slot (06, 12, 1530 or 18). Leave blank to use the current time.'
         required: false
 permissions:
   contents: write
@@ -22,7 +25,7 @@ jobs:
       - id: slot
         run: echo "slot=$(FORCE_SLOT='${{ github.event.inputs.slot }}' node scripts/slot.mjs)" >> "$GITHUB_OUTPUT"
       - if: steps.slot.outputs.slot != ''
-        run: npm install --no-save playwright && npx playwright install --with-deps chromium
+        run: npm install --no-save playwright
       - if: steps.slot.outputs.slot != ''
         run: SLOT=${{ steps.slot.outputs.slot }} node scripts/capture.mjs
       - if: steps.slot.outputs.slot != ''

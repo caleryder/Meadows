@@ -148,7 +148,7 @@
     var st = document.createElement('style');
     st.textContent = '.cam-slots{display:flex;gap:8px;margin-top:10px}.cam-slots button{font:inherit;font-size:13px;background:transparent;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}.cam-slots button[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}.cam-slots button:disabled{opacity:.35;cursor:default}.cam-time{font-size:13px;color:var(--ink-2)}';
     document.head.appendChild(st);
-    var KEYS = { 'snow stake': 'snowstake', 'top of blue': 'topofblue' }, SLOTS = [['06', '6 AM'], ['12', '12 PM'], ['18', '6 PM']];
+    var KEYS = { 'snow stake': 'snowstake', 'top of blue': 'topofblue' }, SLOTS = [['06', '6 AM'], ['12', '12 PM'], ['1530', '3:30 PM'], ['18', '6 PM']];
     fetch('/cams/meta.json?' + Date.now(), { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (meta) {
       [].forEach.call(document.querySelectorAll('.cams > div'), function (box) {
         var nm = box.querySelector('.cam-name'), frame = box.querySelector('.cam-frame'), img = frame && frame.querySelector('img');

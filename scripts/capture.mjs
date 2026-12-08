@@ -13,7 +13,7 @@ const META = 'cams/meta.json';
 const meta = fs.existsSync(META) ? JSON.parse(fs.readFileSync(META, 'utf8')) : {};
 fs.mkdirSync('cams', { recursive: true });
 
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
 let saved = 0;
 for (const cam of CAMS) {
   const prev = meta[cam.id] && meta[cam.id][SLOT];
