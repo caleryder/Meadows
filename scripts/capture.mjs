@@ -24,8 +24,13 @@ for (const cam of CAMS) {
     await page.goto(cam.url, { referer: 'https://www.skihood.com/', waitUntil: 'domcontentloaded', timeout: 30000 });
     if (cam.page) {
       // This player draws the stream without a <video> element, so take the whole player page and hide the viewer-count box.
-      await page.waitForTimeout(9000);
+      await page.mouse.move(5, 715);
+      await page.waitForTimeout(16000);
       await page.evaluate(() => {
+        for (const el of document.querySelectorAll('button,div,span,a')) {
+          const t = (el.innerText || '').trim();
+          if (/^(GO LIVE|LAST HOURS)$/i.test(t)) { el.style.visibility = 'hidden'; if (el.parentElement && (el.parentElement.innerText || '').length < 30) el.parentElement.style.visibility = 'hidden'; }
+        }
         let best = null;
         for (const el of document.querySelectorAll('div,span,p')) {
           if (/Concurrent viewers/i.test(el.innerText || '') && (!best || el.innerText.length < best.innerText.length)) best = el;
