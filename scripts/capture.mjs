@@ -27,7 +27,7 @@ for (const cam of CAMS) {
       await page.waitForTimeout(14000);
       // The player lives in a shadow root. Hide its buttons, viewer count, play icon and controls so only the picture shows.
       await page.evaluate(() => {
-        const css = '.hdrelay-default-clicktoplay,.hdrelay-default-bigbt,.hdrelay-stats,.hdrelay-default-pan,.hdrelay-default-tilt,.hdrelay-default-zoom,.hdrelay-default-bar,.hdrelay-default-presetpreview,.hdrelay-default-clicker,.hdrelay-default-ad{display:none !important}';
+        const css = '.hdrelay-default-playic,.hdrelay-default-bigbt,.hdrelay-stats,.hdrelay-default-pan,.hdrelay-default-tilt,.hdrelay-default-zoom,.hdrelay-default-bar,.hdrelay-default-clicker,.hdrelay-default-ad{display:none !important}';
         for (const el of document.querySelectorAll('*')) if (el.shadowRoot) { const st = document.createElement('style'); st.textContent = css; el.shadowRoot.appendChild(st); }
       });
       await page.waitForTimeout(500);
