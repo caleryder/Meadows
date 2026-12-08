@@ -171,10 +171,13 @@
     var el = $('views'); if (!el) return;
     el.hidden = true;
     var skip = false;
+    // The owner flag lives in both localStorage and a one-year cookie, so clearing one does not turn counting back on.
+    function ck(n) { return document.cookie.split('; ').some(function (c) { return c === n + '=1'; }); }
     try {
-      if (/[?&]owner\b/.test(location.search)) localStorage.setItem('no-count', '1');
-      skip = localStorage.getItem('no-count') === '1' || JSON.parse(localStorage.getItem('wg-me') || 'null') === 'Cale';
+      if (/[?&]owner=0\b/.test(location.search)) { localStorage.removeItem('no-count'); document.cookie = 'no-count=; max-age=0; path=/; samesite=lax'; }
+      else if (/[?&]owner\b/.test(location.search)) { localStorage.setItem('no-count', '1'); document.cookie = 'no-count=1; max-age=31536000; path=/; samesite=lax'; }
     } catch (e) {}
+    try { skip = ck('no-count') || localStorage.getItem('no-count') === '1' || JSON.parse(localStorage.getItem('wg-me') || 'null') === 'Cale'; } catch (e) { skip = ck('no-count'); }
     var counted = false; try { counted = sessionStorage.getItem('counted') === '1'; } catch (e) {}
     var post = !skip && !counted;
     fetch('/api/views', { method: post ? 'POST' : 'GET', cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
