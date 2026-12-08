@@ -22,6 +22,8 @@ for (const cam of CAMS) {
   const page = await ctx.newPage();
   try {
     await page.goto(cam.url, { referer: 'https://www.skihood.com/', waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.waitForTimeout(4000);
+    await page.mouse.click(640, 360).catch(() => {});
     await page.waitForFunction(() => { const v = document.querySelector('video'); return v && v.videoWidth > 0 && v.currentTime > 3; }, null, { timeout: 60000 });
     await page.addStyleTag({ content: '.vjs-control-bar,.vjs-big-play-button,.vjs-loading-spinner,.vjs-text-track-display{display:none !important}' });
     await page.waitForTimeout(800);
@@ -31,6 +33,11 @@ for (const cam of CAMS) {
     saved++; console.log(cam.id, 'saved', box);
   } catch (e) {
     console.log(cam.id, 'FAILED:', e.message.split('\n')[0]);
+    try {
+      const info = await page.evaluate(() => ({ videos: [...document.querySelectorAll('video')].map((v) => ({ w: v.videoWidth, t: v.currentTime, rs: v.readyState, err: v.error && v.error.code, src: (v.currentSrc || '').slice(0, 80), paused: v.paused })), iframes: document.querySelectorAll('iframe').length, text: document.body.innerText.slice(0, 160) }));
+      console.log(cam.id, 'DEBUG', JSON.stringify(info));
+      await page.screenshot({ path: `cams/debug-${cam.id}.png` });
+    } catch (e2) { console.log('debug failed', e2.message.split('\n')[0]); }
   }
   await ctx.close();
 }
