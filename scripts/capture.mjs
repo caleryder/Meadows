@@ -25,23 +25,13 @@ for (const cam of CAMS) {
     if (cam.page) {
       // This player draws the stream without a <video> element, so take the whole player page and hide the viewer-count box.
       await page.mouse.move(5, 715);
-      await page.waitForTimeout(16000);
+      await page.waitForTimeout(14000);
+      // The player lives in a shadow root. Hide its buttons, viewer count, play icon and controls so only the picture shows.
       await page.evaluate(() => {
-        for (const el of document.querySelectorAll('button,div,span,a')) {
-          const t = (el.innerText || '').trim();
-          if (/^(GO LIVE|LAST HOURS)$/i.test(t)) { el.style.visibility = 'hidden'; if (el.parentElement && (el.parentElement.innerText || '').length < 30) el.parentElement.style.visibility = 'hidden'; }
-        }
-        let best = null;
-        for (const el of document.querySelectorAll('div,span,p')) {
-          if (/Concurrent viewers/i.test(el.innerText || '') && (!best || el.innerText.length < best.innerText.length)) best = el;
-        }
-        if (best) { let t = best; while (t.parentElement && t.parentElement !== document.body && /Total viewers|Concurrent/i.test(t.parentElement.innerText) && t.parentElement.innerText.length < 80) t = t.parentElement; t.style.display = 'none'; }
+        const css = '.hdrelay-default-clicktoplay,.hdrelay-default-bigbt,.hdrelay-stats,.hdrelay-default-pan,.hdrelay-default-tilt,.hdrelay-default-zoom,.hdrelay-default-bar,.hdrelay-default-presetpreview,.hdrelay-default-clicker,.hdrelay-default-ad{display:none !important}';
+        for (const el of document.querySelectorAll('*')) if (el.shadowRoot) { const st = document.createElement('style'); st.textContent = css; el.shadowRoot.appendChild(st); }
       });
-      console.log('TREE', JSON.stringify(await page.evaluate(() => {
-        const out = [];
-        const walk = (root, d) => { for (const el of root.querySelectorAll('*')) { const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.width < 1280) out.push([el.tagName, (el.className && el.className.baseVal === undefined ? String(el.className) : '').slice(0, 40), (el.children.length ? '' : (el.innerText || '')).slice(0, 20), Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), d]); if (el.shadowRoot) walk(el.shadowRoot, d + 1); } };
-        walk(document, 0); return out.slice(0, 60);
-      })));
+      await page.waitForTimeout(500);
       await page.screenshot({ path: `cams/${cam.id}-${SLOT}.jpg`, type: 'jpeg', quality: 82, clip: { x: 0, y: 0, width: 1280, height: 720 } });
       meta[cam.id] = Object.assign(meta[cam.id] || {}, { [SLOT]: new Date().toISOString() });
       saved++; console.log(cam.id, 'saved (page)');
