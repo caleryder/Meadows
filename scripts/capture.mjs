@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 
 const SLOT = process.env.SLOT;
 const CAMS = [
-  { id: 'snowstake', url: 'https://manage.hdrelay.com/webPlayer/iframe/63d44d707803e58fc2e6d8cc' },
+  { id: 'snowstake', page: true, url: 'https://manage.hdrelay.com/webPlayer/iframe/63d44d707803e58fc2e6d8cc' },
   { id: 'topofblue', url: 'https://api.wetmet.net/widgets/stream/frame.php?uid=c878c340832e23aab90526673b71cc17' },
 ];
 const ptDay = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(d);
@@ -22,6 +22,21 @@ for (const cam of CAMS) {
   const page = await ctx.newPage();
   try {
     await page.goto(cam.url, { referer: 'https://www.skihood.com/', waitUntil: 'domcontentloaded', timeout: 30000 });
+    if (cam.page) {
+      // This player draws the stream without a <video> element, so take the whole player page and hide the viewer-count box.
+      await page.waitForTimeout(9000);
+      await page.evaluate(() => {
+        let best = null;
+        for (const el of document.querySelectorAll('div,span,p')) {
+          if (/Concurrent viewers/i.test(el.innerText || '') && (!best || el.innerText.length < best.innerText.length)) best = el;
+        }
+        if (best) { let t = best; while (t.parentElement && t.parentElement !== document.body && /Total viewers|Concurrent/i.test(t.parentElement.innerText) && t.parentElement.innerText.length < 80) t = t.parentElement; t.style.display = 'none'; }
+      });
+      await page.screenshot({ path: `cams/${cam.id}-${SLOT}.jpg`, type: 'jpeg', quality: 82, clip: { x: 0, y: 0, width: 1280, height: 720 } });
+      meta[cam.id] = Object.assign(meta[cam.id] || {}, { [SLOT]: new Date().toISOString() });
+      saved++; console.log(cam.id, 'saved (page)');
+      await ctx.close(); continue;
+    }
     await page.waitForTimeout(4000);
     await page.mouse.click(640, 360).catch(() => {});
     await page.waitForFunction(() => { const v = document.querySelector('video'); return v && v.videoWidth > 0 && v.currentTime > 3; }, null, { timeout: 60000 });
