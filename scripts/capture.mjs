@@ -24,7 +24,6 @@ for (const cam of CAMS) {
     await page.goto(cam.url, { referer: 'https://www.skihood.com/', waitUntil: 'domcontentloaded', timeout: 30000 });
     if (cam.page) {
       // This player draws the stream without a <video> element, so take the whole player page and hide the viewer-count box.
-      await page.mouse.move(5, 715);
       await page.waitForTimeout(14000);
       // The player lives in a shadow root. Hide its buttons, viewer count, play icon and controls so only the picture shows.
       await page.evaluate(() => {
