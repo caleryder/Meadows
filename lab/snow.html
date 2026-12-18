@@ -72,30 +72,9 @@ function draw(d,c){
     B.forEach(function(b,i){if(b.pWet<.1||b.liq<.005)return;var h=Math.max(2,b.liq/maxL*bh),x=L+i*bw;s+='<rect x="'+(x+.6).toFixed(1)+'" y="'+(bot-h).toFixed(1)+'" width="'+(bw-1.2).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="1.5" fill="'+css(phase(b.sgw))+'" opacity="'+(.35+.65*b.pWet).toFixed(2)+'"/>';});
     s+='<line x1="'+L+'" x2="'+R+'" y1="'+ty(32)+'" y2="'+ty(32)+'" stroke="'+css('snow')+'" stroke-dasharray="4 3"/><text x="'+R+'" y="'+(ty(32)-4)+'" text-anchor="end" style="fill:'+css('snow')+'">32°</text>';
     s+='<path d="'+tempPath(B,N,ty)+'" fill="none" stroke="'+css('acc')+'" stroke-width="2"/>'+axisX(d.start,N,H,ni)+'</svg>';
-    out+='<h2>A. Phase colored precip</h2><p>Bar height is liquid precip. Color is the share of ensemble runs with snow. Fainter bars are less certain.</p>'+s+'<div class="lg"><span><i style="background:'+css('snow')+'"></i>Snow</span><span><i style="background:'+css('mix')+'"></i>Mix</span><span><i style="background:'+css('rain')+'"></i>Rain</span><span><i style="background:'+css('acc')+'"></i>Temp</span></div>';
+    out+='<h2>Precip and temp</h2><p>Bar height is liquid precip. Color is the share of ensemble runs with snow. Fainter bars are less certain.</p>'+s+'<div class="lg"><span><i style="background:'+css('snow')+'"></i>Snow</span><span><i style="background:'+css('mix')+'"></i>Mix</span><span><i style="background:'+css('rain')+'"></i>Rain</span><span><i style="background:'+css('acc')+'"></i>Temp</span></div>';
   })();
 
-  // B: temp chart with snow likelihood strip
-  (function(){
-    var H=110,top=8,bot=H-4,ty=function(t){return top+(hi-t)/(hi-lo)*(bot-top);},bw=PW/B.length,sy=H+4,sh=22;
-    var s='<svg viewBox="0 0 '+W+' '+(H+sh+40)+'">'+tAxis(lo,hi,ty)+'<path d="'+band(B,ty)+'" fill="'+css('band')+'"/>';
-    s+='<line x1="'+L+'" x2="'+R+'" y1="'+ty(32)+'" y2="'+ty(32)+'" stroke="'+css('snow')+'" stroke-dasharray="4 3"/><text x="'+R+'" y="'+(ty(32)-4)+'" text-anchor="end" style="fill:'+css('snow')+'">32°</text>';
-    s+='<path d="'+tempPath(B,N,ty)+'" fill="none" stroke="'+css('acc')+'" stroke-width="2"/>';
-    B.forEach(function(b,i){s+='<rect x="'+(L+i*bw+.4).toFixed(1)+'" y="'+sy+'" width="'+(bw-.8).toFixed(1)+'" height="'+sh+'" rx="1.5" fill="'+css('snow')+'" opacity="'+(.07+.93*b.pSnow).toFixed(2)+'"/>';});
-    s+=axisX(d.start,N,sy+sh,ni,H,dm)+'</svg>';
-    out+='<h2>B. Snow chance strip</h2><p>Temperature as is. The strip below is darker where more ensemble runs bring snow. Percent is each day\'s peak chance.</p>'+s;
-  })();
-
-  // C: snowfall first, with a temperature margin strip
-  (function(){
-    var H=120,bot=H-4,bw=PW/B.length,maxS=Math.max(1,Math.max.apply(null,B.map(function(b){return b.snow;}))),sy=H+4,sh=14;
-    var s='<svg viewBox="0 0 '+W+' '+(H+sh+40)+'">';
-    [0,.5,1].forEach(function(f){var y=bot-f*(bot-10),v=(f*maxS).toFixed(maxS<4?1:0);s+='<line x1="'+L+'" x2="'+R+'" y1="'+y+'" y2="'+y+'" stroke="'+css('line')+'" stroke-dasharray="1 4"/><text x="'+(L-4)+'" y="'+(y+4)+'" text-anchor="end">'+v+'"</text>';});
-    B.forEach(function(b,i){var h=b.snow/maxS*(bot-10),x=L+i*bw;if(h>=.8)s+='<rect x="'+(x+.6).toFixed(1)+'" y="'+(bot-h).toFixed(1)+'" width="'+(bw-1.2).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="1.5" fill="'+css('snow')+'" opacity="'+(.3+.7*b.pSnow).toFixed(2)+'"/>';});
-    B.forEach(function(b,i){var t=b.t,col=t<=28?'#2f6fcb':t<=32?'#7fb2ee':t<=35?'#f0b24a':'#e0634a';s+='<rect x="'+(L+i*bw+.4).toFixed(1)+'" y="'+sy+'" width="'+(bw-.8).toFixed(1)+'" height="'+sh+'" rx="1.5" fill="'+col+'"/>';});
-    s+=axisX(d.start,N,sy+sh,ni,H,dm)+'</svg>';
-    out+='<h2>C. Snowfall first</h2><p>Bars are expected inches per 3 hours, fainter when fewer runs agree. The strip is temperature: dark blue 28 or below, light blue 29 to 32, amber 33 to 35, red above 35.</p>'+s;
-  })();
   document.getElementById('out').innerHTML=out;
 }
 })();
