@@ -211,4 +211,14 @@
     }
     sec.style.display = 'none'; go(); setInterval(go, 60 * 60 * 1000);
   })();
+  // Snow chart: expected snowfall and temperature from the ECMWF ensemble (/api/snowlab). Hidden if it cannot load.
+  (function snowChart() {
+    var sec = document.getElementById('snow-sec'); if (!sec || !window.drawSnow) return;
+    function go() {
+      fetch('/api/snowlab', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (d) { if (!window.drawSnow(d)) throw new Error('no data'); sec.style.display = ''; })
+        .catch(function () { sec.style.display = 'none'; });
+    }
+    sec.style.display = 'none'; go(); setInterval(go, 30 * 60 * 1000);
+  })();
 })();

@@ -48,6 +48,8 @@ sub('window.__sfReplay = function () {', 'window.__sfRefresh = function () { if 
 wg_i = html.index("<script>\n(function () {\n  var ROSTER")
 wg_j = html.index("</script>", wg_i) + len("</script>")
 html = html[:wg_i] + "<script>\n" + open('tools/wg.js').read() + "\n</script>" + html[wg_j:]
+# the sample data for the snow chart is only for the prototype
+html = re.sub(r'  /\*SAMPLE\*/.*?/\*END\*/\n', '', html, count=1, flags=re.S)
 # live script goes last
 sub('</body>', '<script>\n' + js + '\n</script>\n</body>')
 open('index.html', 'w').write(html)

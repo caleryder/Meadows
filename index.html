@@ -18,6 +18,7 @@
   --line: #e1e1de;
   --grey: #c8c8c5;
   --acc: #ff6f43;
+  --mix: #8a8985; --tline: #a9a8a3;
   --acc-ink: #b3340c;
   --acc-tint: rgba(255, 111, 67, 0.10);
   --font: "Mont", "Avenir Next", "Montserrat", "Century Gothic", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
@@ -25,13 +26,13 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #141413; --panel: #141413; --well: #201f1e; --ink: #f3f3f1; --ink-2: #aaa9a4; --line: #35342f; --grey: #6a6964;
+    --bg: #141413; --panel: #141413; --well: #201f1e; --ink: #f3f3f1; --ink-2: #aaa9a4; --line: #35342f; --grey: #6a6964; --mix: #a8a7a2; --tline: #7d7c76;
     --acc: #ff7a50; --acc-ink: #ff9a78; --acc-tint: rgba(255, 122, 80, 0.14);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #141413; --panel: #141413; --well: #201f1e; --ink: #f3f3f1; --ink-2: #aaa9a4; --line: #35342f; --grey: #6a6964;
+  --bg: #141413; --panel: #141413; --well: #201f1e; --ink: #f3f3f1; --ink-2: #aaa9a4; --line: #35342f; --grey: #6a6964; --mix: #a8a7a2; --tline: #7d7c76;
   --acc: #ff7a50; --acc-ink: #ff9a78; --acc-tint: rgba(255, 122, 80, 0.14);
   color-scheme: dark;
 }
@@ -44,7 +45,7 @@ p { margin: 0; }
 
 /* Image mode: dark palette over a photo, a dimming scrim and optional frosted panels keep everything legible. */
 :root[data-theme="image"] {
-  --panel: #141413; --bg: transparent; --well: rgba(255,255,255,0.14); --ink: #ffffff; --ink-2: rgba(255,255,255,0.82); --line: rgba(255,255,255,0.30); --grey: rgba(255,255,255,0.38);
+  --panel: #141413; --bg: transparent; --well: rgba(255,255,255,0.14); --ink: #ffffff; --ink-2: rgba(255,255,255,0.82); --line: rgba(255,255,255,0.30); --grey: rgba(255,255,255,0.38); --mix: rgba(255,255,255,0.62); --tline: rgba(255,255,255,0.5);
   --acc: #ff8a65; --acc-ink: #ffb59d; --acc-tint: rgba(255,138,101,0.22);
   color-scheme: dark;
 }
@@ -541,6 +542,12 @@ a.rd:active { background: var(--well); }
 </div>
 </section>
 
+<section aria-labelledby="h-sn" id="snow-sec">
+<div class="sh"><h2 id="h-sn">Next 5 days (ECMWF)</h2></div>
+<div id="snowchart"></div>
+<div class="legend" id="snowlegend"><span><svg viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="2" style="fill:var(--ink)"/></svg>Snow</span><span><svg viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="2" style="fill:var(--mix)"/></svg>Mix</span><span><svg viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="2" style="fill:var(--grey)"/></svg>Rain</span><span><svg viewBox="0 0 16 10" aria-hidden="true"><line x1="0" y1="5" x2="16" y2="5" style="stroke:var(--tline)" stroke-width="2.5"/></svg>Temp</span></div>
+</section>
+
 <section aria-labelledby="h-out" id="outlook-sec">
 <div class="sh"><h2 id="h-out">Beyond 5 days</h2></div>
 <div class="outlook" id="outlook">
@@ -866,6 +873,54 @@ a.rd:active { background: var(--well); }
 
 </script>
 <script>
+(function () {
+  var DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function sum(a, i, n) { var t = 0; for (var k = i; k < i + n; k++) t += a[k] || 0; return t; }
+  window.drawSnow = function (d) {
+    var el = document.getElementById('snowchart'); if (!el || !d || !d.tempF) return false;
+    var N = Math.min(120, d.tempF.length), nb = Math.floor(N / 3), L = 30, R = 346, H = 170, top = 4, bot = H - 4, bw = (R - L) / nb, PW = R - L, i, j, B = [];
+    for (i = 0; i < nb; i++) {
+      var i0 = i * 3, wetW = 0, sg = 0, mx = 0, ps = 0;
+      for (j = i0; j < i0 + 3; j++) { if (d.snowGivenWet[j] != null) { wetW += d.pWet[j]; sg += d.snowGivenWet[j] * d.pWet[j]; } mx = Math.max(mx, d.pWet[j]); }
+      B.push({ snow: sum(d.snowIn, i0, 3), liq: sum(d.liquidIn, i0, 3), pWet: mx, sgw: wetW ? sg / wetW : null, t: sum(d.tempF, i0, 3) / 3, t10: sum(d.t10, i0, 3) / 3, t90: sum(d.t90, i0, 3) / 3 });
+    }
+    var lo = Math.min(28, Math.min.apply(null, B.map(function (b) { return b.t10; }))) - 1, hi = 35, sc = (bot - top) / (hi - lo);
+    var ty = function (t) { return top + (hi - Math.min(t, hi)) * sc; };
+    var X = function (k) { return L + (k + 0.5) * bw; }, f1 = function (v) { return v.toFixed(1); };
+    var s = '<svg viewBox="0 0 350 ' + (H + 26) + '" role="img" aria-label="Five day temperature and expected snowfall, with a total for each day" style="width:100%;height:auto;display:block;font-size:12px">';
+    var t;
+    for (t = Math.ceil(lo / 5) * 5; t <= hi; t += 5) { if (Math.abs(t - 32) * sc < 12) continue; s += '<line x1="' + L + '" x2="' + R + '" y1="' + f1(ty(t)) + '" y2="' + f1(ty(t)) + '" style="stroke:var(--line)" stroke-dasharray="1 4"/><text x="' + (L - 5) + '" y="' + f1(ty(t) + 4) + '" text-anchor="end" style="fill:var(--ink-2)">' + t + '\u00b0</text>'; }
+    var days = Math.floor(N / 24), wd0 = new Date(d.start.slice(0, 10) + 'T12:00:00Z').getUTCDay(), tots = '';
+    for (i = 0; i < days; i++) {
+      var x = L + i * 8 * bw, cx = x + 4 * bw;
+      s += '<line x1="' + f1(x) + '" x2="' + f1(x) + '" y1="4" y2="' + H + '" style="stroke:var(--line)"/><text x="' + f1(cx) + '" y="' + (H + 17) + '" text-anchor="middle" style="fill:var(--ink-2)">' + DN[(wd0 + i) % 7] + '</text>';
+      tots += '<text x="' + f1(cx) + '" y="22" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--ink)">' + Math.round(sum(d.snowIn, i * 24, 24)) + ' in</text>';
+    }
+    var up = '', dn = '';
+    for (i = 0; i < nb; i++) { up += (i ? ' ' : '') + f1(X(i)) + ',' + f1(ty(B[i].t90)); dn = f1(X(i)) + ',' + f1(ty(B[i].t10)) + (dn ? ' ' : '') + dn; }
+    s += '<polygon points="' + up + ' ' + dn + '" style="fill:rgba(128,128,128,.14)"/>';
+    for (i = 0; i < nb; i++) {
+      var b = B[i]; if (b.pWet < 0.1 || b.liq < 0.005) continue;
+      var ph = b.sgw == null || b.sgw < 0.3 ? 'rain' : b.sgw >= 0.7 ? 'snow' : 'mix';
+      var h = ph === 'rain' ? 3 : Math.min(58, Math.max(2, b.snow / 2.5 * 58));
+      s += '<rect x="' + f1(L + i * bw + 0.7) + '" y="' + f1(bot - h) + '" width="' + f1(bw - 1.4) + '" height="' + f1(h) + '" rx="1.5" style="fill:' + (ph === 'snow' ? 'var(--ink)' : ph === 'mix' ? 'var(--mix)' : 'var(--grey)') + '" opacity="' + (0.55 + 0.45 * b.pWet).toFixed(2) + '"/>';
+    }
+    s += '<line x1="' + L + '" x2="' + R + '" y1="' + f1(ty(32)) + '" y2="' + f1(ty(32)) + '" style="stroke:var(--ink-2)" stroke-dasharray="4 3"/><text x="' + (L - 5) + '" y="' + f1(ty(32) + 4) + '" text-anchor="end" style="fill:var(--ink-2)">32\u00b0</text>';
+    // temperature line, broken where it is above the top of the scale
+    var segs = [], cur = [];
+    for (i = 0; i < nb; i++) {
+      var tv = B[i].t;
+      if (tv <= hi) { if (!cur.length && i > 0 && B[i - 1].t > hi) { var fr = (B[i - 1].t - hi) / (B[i - 1].t - tv); cur.push([X(i - 1) + fr * bw, hi]); } cur.push([X(i), tv]); }
+      else if (cur.length) { var fr2 = (hi - B[i - 1].t) / (tv - B[i - 1].t); cur.push([X(i - 1) + fr2 * bw, hi]); segs.push(cur); cur = []; }
+    }
+    if (cur.length) segs.push(cur);
+    var dd = segs.map(function (sg) { return 'M' + sg.map(function (p) { return f1(p[0]) + ',' + f1(ty(p[1])); }).join(' L'); }).join(' ');
+    s += '<path d="' + dd + '" fill="none" style="stroke:var(--tline)" stroke-width="2.5" stroke-linejoin="round"/>' + tots + '</svg>';
+    el.innerHTML = s; return true;
+  };
+})();
+</script>
+<script>
 /* Live data: fetches /api/conditions and draws the numbers, charts and table. */
 (function () {
   var K = 1.5, H = 120 * K, W = 340, COL = W / 5;
@@ -1078,6 +1133,16 @@ a.rd:active { background: var(--well); }
         .catch(function () { sec.style.display = 'none'; });
     }
     sec.style.display = 'none'; go(); setInterval(go, 60 * 60 * 1000);
+  })();
+  // Snow chart: expected snowfall and temperature from the ECMWF ensemble (/api/snowlab). Hidden if it cannot load.
+  (function snowChart() {
+    var sec = document.getElementById('snow-sec'); if (!sec || !window.drawSnow) return;
+    function go() {
+      fetch('/api/snowlab', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (d) { if (!window.drawSnow(d)) throw new Error('no data'); sec.style.display = ''; })
+        .catch(function () { sec.style.display = 'none'; });
+    }
+    sec.style.display = 'none'; go(); setInterval(go, 30 * 60 * 1000);
   })();
 })();
 
