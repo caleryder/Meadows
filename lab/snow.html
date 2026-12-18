@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Snow chart lab</title>
+<style>
+:root{--bg:#fff;--ink:#1c1c1b;--ink2:#5f5e5a;--line:#e1e1de;--acc:#ff6f43;--snow:#3d86e0;--mix:#9a7bd6;--rain:#a39e93;--band:rgba(255,111,67,.13)}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--ink:#f3f3f1;--ink2:#aaa9a4;--line:#35342f;--acc:#ff7a50;--snow:#5aa0f0;--mix:#b095e8;--rain:#8d887d;--band:rgba(255,122,80,.18)}}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Avenir Next",Montserrat,system-ui,-apple-system,Helvetica,Arial,sans-serif}
+main{max-width:420px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:28px 0 2px}
+p{margin:0 0 8px;color:var(--ink2);font-size:13px}
+svg{width:100%;height:auto;display:block}
+.lg{display:flex;gap:14px;flex-wrap:wrap;color:var(--ink2);font-size:13px;margin-top:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+#err{color:var(--acc);font-size:13px}
+text{fill:var(--ink2);font:11px system-ui,sans-serif}
+</style></head><body><main>
+<h1>Will it snow, 5 days</h1><p id="meta">Loading live data</p><div id="err"></div>
+<div id="out"></div>
+</main>
+<script>
+(function(){
+var W=360,L=30,R=354,PW=R-L,DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function $(h){return h;}
+function css(v){return 'var(--'+v+')';}
+function load(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.json();});}
+Promise.all([load('/api/snowlab'),load('/api/conditions').catch(function(){return null;})]).then(function(a){draw(a[0],a[1]);}).catch(function(e){document.getElementById('err').textContent='Could not load: '+e.message;document.getElementById('meta').textContent='';});
+
+function nowIdx(start){
+  var s=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hour12:false}).format(new Date()).replace(' ','T');
+  var d0=Date.parse(start.slice(0,10)+'T00:00:00Z'),d1=Date.parse(s.slice(0,10)+'T00:00:00Z');
+  return Math.round((d1-d0)/864e5)*24+parseInt(s.slice(11,13),10)%24;
+}
+function bins(d,N){ // 3 hour bins
+  var out=[];
+  for(var b=0;b<N/3;b++){
+    var i0=b*3,sl=function(a){return a.slice(i0,i0+3);},sum=function(a){return sl(a).reduce(function(x,y){return x+(y||0);},0);},mx=function(a){return Math.max.apply(null,sl(a));},mean=function(a){return sum(a)/3;};
+    var wetW=0,sg=0;for(var j=i0;j<i0+3;j++){if(d.snowGivenWet[j]!=null){wetW+=d.pWet[j];sg+=d.snowGivenWet[j]*d.pWet[j];}}
+    out.push({liq:sum(d.liquidIn),snow:sum(d.snowIn),pWet:mx(d.pWet),pSnow:mx(d.pSnow),sgw:wetW?sg/wetW:null,t:mean(d.tempF),t10:mean(d.t10),t90:mean(d.t90)});
+  }
+  return out;
+}
+function axisX(start,N,y,ni,H,mx){
+  var s='',i;
+  for(i=0;i<N/24;i++){
+    var x=L+i*24/N*PW,wd=DAYS[(new Date(start.slice(0,10)+'T12:00:00Z').getUTCDay()+i)%7];
+    s+='<line x1="'+x+'" x2="'+x+'" y1="4" y2="'+(y)+'" stroke="'+css('line')+'"/>';
+    s+='<text x="'+(x+(24/N*PW)/2)+'" y="'+(y+14)+'" text-anchor="middle">'+wd+'</text>';
+    if(mx&&mx[i]!=null)s+='<text x="'+(x+(24/N*PW)/2)+'" y="'+(y+27)+'" text-anchor="middle" style="fill:'+css('snow')+';font-weight:600">'+mx[i]+'%</text>';
+  }
+  if(ni>=0&&ni<N){var nx=L+ni/N*PW;s+='<line x1="'+nx+'" x2="'+nx+'" y1="4" y2="'+y+'" stroke="'+css('acc')+'" stroke-width="1.5"/>';}
+  return s;
+}
+function dayMax(d,N){var o=[];for(var i=0;i<N/24;i++){o.push(Math.round(100*Math.max.apply(null,d.pSnow.slice(i*24,i*24+24))));}return o;}
+function tempPath(B,N,ty){var p='',i,x;for(i=0;i<B.length;i++){x=L+(i+.5)/B.length*PW;p+=(i?'L':'M')+x.toFixed(1)+','+ty(B[i].t).toFixed(1);}return p;}
+function band(B,ty){var p='',i,x;for(i=0;i<B.length;i++){x=L+(i+.5)/B.length*PW;p+=(i?'L':'M')+x.toFixed(1)+','+ty(B[i].t90).toFixed(1);}for(i=B.length-1;i>=0;i--){x=L+(i+.5)/B.length*PW;p+='L'+x.toFixed(1)+','+ty(B[i].t10).toFixed(1);}return p+'Z';}
+function tAxis(lo,hi,ty){var s='',t;for(t=Math.ceil(lo/10)*10;t<=hi;t+=10)s+='<text x="'+(L-4)+'" y="'+(ty(t)+4)+'" text-anchor="end">'+t+'°</text><line x1="'+L+'" x2="'+R+'" y1="'+ty(t)+'" y2="'+ty(t)+'" stroke="'+css('line')+'" stroke-dasharray="1 4"/>';return s;}
+function phase(sg){return sg==null?'rain':sg>=.7?'snow':sg>=.3?'mix':'rain';}
+
+function draw(d,c){
+  var N=d.pSnow.length,B=bins(d,N),ni=nowIdx(d.start),out='';
+  document.getElementById('meta').textContent='Live: ECMWF 51 member ensemble, Meadows base 5,380 ft. Updated '+new Date(d.fetchedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  var lo=Math.min.apply(null,B.map(function(b){return b.t10;}))-3,hi=Math.max.apply(null,B.map(function(b){return b.t90;}))+3;
+  var dm=dayMax(d,N);
+
+  // A: phase colored precip bars with temperature line and 32 line
+  (function(){
+    var H=150,top=8,bot=H-6,ty=function(t){return top+(hi-t)/(hi-lo)*(bot-top);};
+    var maxL=Math.max(0.1,Math.max.apply(null,B.map(function(b){return b.liq;}))),bh=60,bw=PW/B.length;
+    var s='<svg viewBox="0 0 '+W+' '+(H+34)+'">'+tAxis(lo,hi,ty);
+    s+='<path d="'+band(B,ty)+'" fill="'+css('band')+'"/>';
+    B.forEach(function(b,i){if(b.pWet<.1||b.liq<.005)return;var h=Math.max(2,b.liq/maxL*bh),x=L+i*bw;s+='<rect x="'+(x+.6).toFixed(1)+'" y="'+(bot-h).toFixed(1)+'" width="'+(bw-1.2).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="1.5" fill="'+css(phase(b.sgw))+'" opacity="'+(.35+.65*b.pWet).toFixed(2)+'"/>';});
+    s+='<line x1="'+L+'" x2="'+R+'" y1="'+ty(32)+'" y2="'+ty(32)+'" stroke="'+css('snow')+'" stroke-dasharray="4 3"/><text x="'+R+'" y="'+(ty(32)-4)+'" text-anchor="end" style="fill:'+css('snow')+'">32°</text>';
+    s+='<path d="'+tempPath(B,N,ty)+'" fill="none" stroke="'+css('acc')+'" stroke-width="2"/>'+axisX(d.start,N,H,ni)+'</svg>';
+    out+='<h2>A. Phase colored precip</h2><p>Bar height is liquid precip. Color is the share of ensemble runs with snow. Fainter bars are less certain.</p>'+s+'<div class="lg"><span><i style="background:'+css('snow')+'"></i>Snow</span><span><i style="background:'+css('mix')+'"></i>Mix</span><span><i style="background:'+css('rain')+'"></i>Rain</span><span><i style="background:'+css('acc')+'"></i>Temp</span></div>';
+  })();
+
+  // B: temp chart with snow likelihood strip
+  (function(){
+    var H=110,top=8,bot=H-4,ty=function(t){return top+(hi-t)/(hi-lo)*(bot-top);},bw=PW/B.length,sy=H+4,sh=22;
+    var s='<svg viewBox="0 0 '+W+' '+(H+sh+40)+'">'+tAxis(lo,hi,ty)+'<path d="'+band(B,ty)+'" fill="'+css('band')+'"/>';
+    s+='<line x1="'+L+'" x2="'+R+'" y1="'+ty(32)+'" y2="'+ty(32)+'" stroke="'+css('snow')+'" stroke-dasharray="4 3"/><text x="'+R+'" y="'+(ty(32)-4)+'" text-anchor="end" style="fill:'+css('snow')+'">32°</text>';
+    s+='<path d="'+tempPath(B,N,ty)+'" fill="none" stroke="'+css('acc')+'" stroke-width="2"/>';
+    B.forEach(function(b,i){s+='<rect x="'+(L+i*bw+.4).toFixed(1)+'" y="'+sy+'" width="'+(bw-.8).toFixed(1)+'" height="'+sh+'" rx="1.5" fill="'+css('snow')+'" opacity="'+(.07+.93*b.pSnow).toFixed(2)+'"/>';});
+    s+=axisX(d.start,N,sy+sh,ni,H,dm)+'</svg>';
+    out+='<h2>B. Snow chance strip</h2><p>Temperature as is. The strip below is darker where more ensemble runs bring snow. Percent is each day\'s peak chance.</p>'+s;
+  })();
+
+  // C: snowfall first, with a temperature margin strip
+  (function(){
+    var H=120,bot=H-4,bw=PW/B.length,maxS=Math.max(1,Math.max.apply(null,B.map(function(b){return b.snow;}))),sy=H+4,sh=14;
+    var s='<svg viewBox="0 0 '+W+' '+(H+sh+40)+'">';
+    [0,.5,1].forEach(function(f){var y=bot-f*(bot-10),v=(f*maxS).toFixed(maxS<4?1:0);s+='<line x1="'+L+'" x2="'+R+'" y1="'+y+'" y2="'+y+'" stroke="'+css('line')+'" stroke-dasharray="1 4"/><text x="'+(L-4)+'" y="'+(y+4)+'" text-anchor="end">'+v+'"</text>';});
+    B.forEach(function(b,i){var h=b.snow/maxS*(bot-10),x=L+i*bw;if(h>=.8)s+='<rect x="'+(x+.6).toFixed(1)+'" y="'+(bot-h).toFixed(1)+'" width="'+(bw-1.2).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="1.5" fill="'+css('snow')+'" opacity="'+(.3+.7*b.pSnow).toFixed(2)+'"/>';});
+    B.forEach(function(b,i){var t=b.t,col=t<=28?'#2f6fcb':t<=32?'#7fb2ee':t<=35?'#f0b24a':'#e0634a';s+='<rect x="'+(L+i*bw+.4).toFixed(1)+'" y="'+sy+'" width="'+(bw-.8).toFixed(1)+'" height="'+sh+'" rx="1.5" fill="'+col+'"/>';});
+    s+=axisX(d.start,N,sy+sh,ni,H,dm)+'</svg>';
+    out+='<h2>C. Snowfall first</h2><p>Bars are expected inches per 3 hours, fainter when fewer runs agree. The strip is temperature: dark blue 28 or below, light blue 29 to 32, amber 33 to 35, red above 35.</p>'+s;
+  })();
+  document.getElementById('out').innerHTML=out;
+}
+})();
+</script></body></html>
