@@ -892,7 +892,7 @@ a.rd:active { background: var(--well); }
     var X = function (k) { return (k + 0.5) * bw; }, f1 = function (v) { return v.toFixed(1); }, pc = function (y) { return ((y + 10) / (H + 20) * 100).toFixed(2) + '%'; }, lp = function (v) { return (v * 100).toFixed(2) + '%'; };
     var days = Math.floor(N / 24), wd0 = new Date(d.start.slice(0, 10) + 'T12:00:00Z').getUTCDay(), total = 0, t;
     for (i = 0; i < N; i++) total += d.snowIn[i] || 0;
-    var hd = '<div class="stats"><div class="stat"><div class="num">' + Math.round(total) + '</div><div class="cap">Total snow (in)</div></div></div>'
+    var hd = '<div class="chart-title"><h3>Total snow</h3></div><div class="stats"><div class="stat"><div class="num">' + Math.round(total) + '</div><div class="cap">Total snow (in)</div></div></div>'
       + '<div class="legend"><span><svg viewBox="0 0 10 10" aria-hidden="true"><circle class="d-ink" cx="5" cy="5" r="4.5"/></svg>Snow</span><span><svg viewBox="0 0 10 10" aria-hidden="true"><circle class="d-mix" cx="5" cy="5" r="4.5"/></svg>Mix</span><span><svg viewBox="0 0 10 10" aria-hidden="true"><circle class="d-grey" cx="5" cy="5" r="4.5"/></svg>Rain</span><span><svg viewBox="0 0 16 10" aria-hidden="true"><line class="tl-l" x1="0" y1="5" x2="16" y2="5"/></svg>Temp</span></div>'
       + '<div class="days" aria-hidden="true">', labs = '';
     for (i = 0; i < days; i++) hd += '<span class="d' + (i === 0 ? ' today-l' : '') + '" style="left:' + lp((i * 8 + 4) / nb) + '">' + DN[(wd0 + i) % 7] + '</span>';
