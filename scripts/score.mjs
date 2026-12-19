@@ -1,0 +1,153 @@
+// Scores past snowfall forecasts against what SNOTEL measured at the Meadows base area.
+// "N days ahead" = the forecast issued N x 24 hours before the middle of the day being scored.
+// A forecast counts as accurate when it lands within 30% of the measured snow, or when both are under 1 inch.
+// Only days where either number is 1 inch or more are scored, so dry days do not pad the result.
+// Usage: node scripts/score.mjs <log folder with snap/> [days, default 30]
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+
+const UA = process.env.NWS_USER_AGENT || 'MeadowsConditionsPage (forecast scoring)';
+const LOG = process.argv[2] || 'log';
+const DAYS = +(process.argv[3] || 30);
+const STATION = '651:OR:SNTL';
+const LEADS = [1, 2, 3];
+const TOL = 0.3, MIN_IN = 1;
+const r1 = (v) => Math.round(v * 10) / 10;
+
+async function get(url, as = 'json', tries = 3, timeout = 25000) {
+  let err;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(timeout), headers: { 'User-Agent': UA, Accept: '*/*' } });
+      if (!r.ok) throw new Error(`${r.status} from ${new URL(url).host}`);
+      return as === 'json' ? await r.json() : await r.text();
+    } catch (e) { err = e; await new Promise((s) => setTimeout(s, 3000 * (i + 1))); }
+  }
+  throw err;
+}
+
+// Pacific standard day (SNOTEL stamps are fixed PST).
+const pstDay = (ms) => new Date(ms - 8 * 3600e3).toISOString().slice(0, 10);
+const dayList = () => {
+  const out = [], today = pstDay(Date.now());
+  for (let i = DAYS; i >= 1; i--) out.push(pstDay(Date.parse(today + 'T12:00:00Z') - i * 86400e3 + 8 * 3600e3));
+  return out;
+};
+
+// ---- Observed: SNOTEL snow depth, hourly. Snow gained = sum of rises in the smoothed hourly depth.
+async function snotelDepth() {
+  const begin = pstDay(Date.now() - (DAYS + 2) * 86400e3), end = pstDay(Date.now());
+  try {
+    const j = await get('https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=' + encodeURIComponent(STATION)
+      + `&elements=SNWD&duration=HOURLY&beginDate=${begin}&endDate=${end}`, 'json', 2, 20000);
+    const s = j[0].data.find((d) => d.stationElement.elementCode === 'SNWD').values;
+    return s.filter((v) => v.value != null).map((v) => ({ ms: Date.parse(v.date.replace(' ', 'T') + ':00-08:00'), v: +v.value }));
+  } catch (e) { console.error('snotel rest failed:', e.message); }
+  const csv = await get('https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/hourly/'
+    + encodeURIComponent(STATION) + `%7Cid=%22%22%7Cname/-${(DAYS + 2) * 24},0/SNWD::value`, 'text', 3, 40000);
+  const lines = csv.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'));
+  const out = [];
+  for (const l of lines.slice(1)) {
+    const c = l.split(',');
+    if (!/^\d{4}-\d\d-\d\d$/.test(c[0])) continue;
+    const v = parseFloat(c[2]);
+    if (!isNaN(v)) out.push({ ms: Date.parse(`${c[0]}T${c[1]}:00-08:00`), v });
+  }
+  return out;
+}
+function observed(series, days) {
+  const s = series.slice().sort((a, b) => a.ms - b.ms);
+  const sm = s.map((x, i) => {
+    const w = [s[i - 1], x, s[i + 1]].filter(Boolean).map((y) => y.v).sort((a, b) => a - b);
+    return { ms: x.ms, v: w[Math.floor(w.length / 2)] };
+  });
+  const byDay = {};
+  for (let i = 1; i < sm.length; i++) {
+    const gap = sm[i].ms - sm[i - 1].ms;
+    if (gap > 3 * 3600e3) continue;
+    const d = sm[i].v - sm[i - 1].v;
+    if (d > 0) byDay[pstDay(sm[i].ms)] = (byDay[pstDay(sm[i].ms)] || 0) + d;
+  }
+  const hrs = {};
+  for (const x of sm) hrs[pstDay(x.ms)] = (hrs[pstDay(x.ms)] || 0) + 1;
+  const out = {};
+  for (const d of days) if ((hrs[d] || 0) >= 20) out[d] = r1(byDay[d] || 0);
+  return out;
+}
+
+// ---- ECMWF: Open-Meteo previous-runs archive (deterministic ECMWF IFS 0.25 degree, base elevation).
+async function ecmwfPrev(days) {
+  const hourly = LEADS.map((n) => `snowfall_previous_day${n}`).join(',');
+  const j = await get('https://previous-runs-api.open-meteo.com/v1/forecast?latitude=45.33&longitude=-121.67&elevation=1640'
+    + `&hourly=${hourly}&models=ecmwf_ifs025&past_days=${DAYS + 2}&forecast_days=1&timezone=America%2FLos_Angeles`);
+  const out = {};
+  for (const n of LEADS) {
+    const key = Object.keys(j.hourly).find((k) => k.startsWith(`snowfall_previous_day${n}`));
+    if (!key) throw new Error('no ' + n + ' day series');
+    const sum = {}, cnt = {};
+    j.hourly.time.forEach((t, i) => { const v = j.hourly[key][i]; if (v == null) return; const d = t.slice(0, 10); sum[d] = (sum[d] || 0) + v / 2.54; cnt[d] = (cnt[d] || 0) + 1; });
+    out[n] = {};
+    for (const d of days) if ((cnt[d] || 0) >= 22) out[n][d] = r1(sum[d]);
+  }
+  return out;
+}
+
+// ---- NOAA: our own snapshots. Needs a snapshot near (noon of the day minus N x 24h).
+function noaaFromLog(days) {
+  const snaps = readdirSync(`${LOG}/snap`).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(`${LOG}/snap/${f}`, 'utf8')))
+    .filter((s) => s.noaa && s.noaa.series && s.noaa.series.snowfallAmount).map((s) => ({ at: Date.parse(s.savedAt), s: s.noaa.series.snowfallAmount.values }));
+  const hoursOf = (vals) => {
+    const m = new Map();
+    for (const { validTime, value } of vals) {
+      if (value == null) continue;
+      const [st, dur] = validTime.split('/'); const h = /PT?(\d+)H/.exec(dur) ? +/PT?(\d+)H/.exec(dur)[1] : (/P(\d+)D/.test(dur) ? 24 * +/P(\d+)D/.exec(dur)[1] : 1);
+      const t0 = Date.parse(st);
+      for (let k = 0; k < h; k++) m.set(t0 + k * 3600e3, value / h / 25.4);
+    }
+    return m;
+  };
+  const out = {};
+  for (const n of LEADS) {
+    out[n] = {};
+    for (const d of days) {
+      const noon = Date.parse(d + 'T12:00:00-08:00'), target = noon - n * 86400e3;
+      const best = snaps.filter((x) => x.at <= target + 3 * 3600e3 && x.at >= target - 3 * 3600e3).sort((a, b) => Math.abs(a.at - target) - Math.abs(b.at - target))[0];
+      if (!best) continue;
+      const h = hoursOf(best.s); let sum = 0, cnt = 0;
+      for (let k = 0; k < 24; k++) { const v = h.get(Date.parse(d + 'T00:00:00-08:00') + k * 3600e3); if (v != null) { sum += v; cnt++; } }
+      if (cnt >= 22) out[n][d] = r1(sum);
+    }
+  }
+  return out;
+}
+
+const hit = (p, o) => (p < MIN_IN && o < MIN_IN) || (o >= MIN_IN && Math.abs(p - o) <= TOL * o);
+function score(pred, obs, days) {
+  const res = {};
+  for (const n of LEADS) {
+    let k = 0, ok = 0, abs = 0; const rows = [];
+    for (const d of days) {
+      const p = pred[n] && pred[n][d], o = obs[d];
+      if (p == null || o == null || (p < MIN_IN && o < MIN_IN)) continue;
+      k++; const good = hit(p, o); if (good) ok++; abs += Math.abs(p - o);
+      rows.push({ date: d, predicted: p, measured: o, accurate: good });
+    }
+    res[n] = { scoredDays: k, accurateDays: ok, pct: k ? Math.round(100 * ok / k) : null, avgMissIn: k ? r1(abs / k) : null, rows };
+  }
+  return res;
+}
+
+const days = dayList(), errors = [];
+let obs = {};
+try { obs = observed(await snotelDepth(), days); } catch (e) { errors.push('observed: ' + e.message); }
+let ec = {}, no = {};
+try { ec = await ecmwfPrev(days); } catch (e) { errors.push('ecmwf: ' + e.message); }
+try { no = noaaFromLog(days); } catch (e) { errors.push('noaa: ' + e.message); }
+const out = {
+  generatedAt: new Date().toISOString(), windowDays: DAYS,
+  rule: { tolerance: TOL, bothUnderIn: MIN_IN, scored: 'days where the forecast or the measured snow is at least 1 in', measured: 'SNOTEL Mt Hood Test Site snow depth gain' },
+  observedDays: Object.keys(obs).length, errors,
+  ecmwf: score(ec, obs, days), noaa: score(no, obs, days), observed: obs,
+};
+writeFileSync(`${LOG}/accuracy.json`, JSON.stringify(out, null, 1));
+for (const k of ['ecmwf', 'noaa']) console.log(k, LEADS.map((n) => `${n}d: ${out[k][n].accurateDays}/${out[k][n].scoredDays}`).join('  '));
+console.log('observed days', out.observedDays, errors);
