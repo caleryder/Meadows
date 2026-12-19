@@ -13,7 +13,7 @@ const LEADS = [1, 2, 3];
 const TOL = 0.3, MIN_IN = 1;
 const r1 = (v) => Math.round(v * 10) / 10;
 
-async function get(url, as = 'json', tries = 3, timeout = 25000) {
+async function get(url, as = 'json', tries = 4, timeout = 30000) {
   let err;
   for (let i = 0; i < tries; i++) {
     try {
@@ -180,6 +180,7 @@ try { obs = observed(await snotelDepth(), days); } catch (e) { errors.push('obse
 let ec = {}, no = {};
 try { ec = await ecmwfPrev(days); } catch (e) { errors.push('ecmwf: ' + e.message); }
 try { no = noaaFromLog(days); } catch (e) { errors.push('noaa: ' + e.message); }
+if (!Object.keys(obs).length) { console.error('no measured data, keeping the last result', errors); process.exit(1); }
 const out = {
   generatedAt: new Date().toISOString(), windowDays: DAYS,
   rule: { tolerance: TOL, bothUnderIn: MIN_IN, scored: 'days where the forecast or the measured snow is at least 1 in', measured: 'SNOTEL Mt Hood Test Site snow depth gain' },
