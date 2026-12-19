@@ -157,6 +157,9 @@ h3 { margin: 0; font-size: 16px; font-weight: var(--wn); letter-spacing: 0; text
 .d-ink { fill: var(--ink); }
 .d-ink2 { fill: var(--ink-2); }
 .d-grey { fill: var(--grey); }
+.d-mix { fill: var(--mix); }
+.tl-l { stroke: var(--tline); stroke-width: 2.5; }
+.ln-tl { fill: none; stroke: var(--tline); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .d-acc { fill: var(--acc); }
 .bar { fill: var(--grey); }
 .bar-acc { fill: var(--acc); }
@@ -174,7 +177,7 @@ h3 { margin: 0; font-size: 16px; font-weight: var(--wn); letter-spacing: 0; text
 .axis .t { top: 4px; font-size: 11px; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
 .days .d { top: 0; transform: translateX(-50%); font-weight: var(--wn); letter-spacing: 0; text-transform: none; font-size: 13px; }
 .days .today-l { color: var(--acc-ink); font-weight: var(--wmd); }
-.snow-tot { position: absolute; transform: translate(-50%, -50%); font-size: 13px; font-weight: calc(var(--wn, 400) + 300); color: var(--ink); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.snow-tot { position: absolute; z-index: 1; transform: translate(-50%, -50%); font-size: 13px; font-weight: calc(var(--wn, 400) + 300); color: var(--ink); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cams-up { margin: -14px 0 22px; }
 .chart-block .sub { margin-top: 10px; }
 
@@ -545,8 +548,7 @@ a.rd:active { background: var(--well); }
 
 <section aria-labelledby="h-sn" id="snow-sec">
 <div class="sh"><h2 id="h-sn">Next 5 days (ECMWF)</h2></div>
-<div id="snowchart"></div>
-<div class="legend" id="snowlegend"><span><svg viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="2" style="fill:var(--ink)"/></svg>Snow</span><span><svg viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="2" style="fill:var(--mix)"/></svg>Mix</span><span><svg viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="2" style="fill:var(--grey)"/></svg>Rain</span><span><svg viewBox="0 0 16 10" aria-hidden="true"><line x1="0" y1="5" x2="16" y2="5" style="stroke:var(--tline)" stroke-width="2.5"/></svg>Temp</span></div>
+<div id="snowchart" class="chart-block"></div>
 </section>
 
 <section aria-labelledby="h-out" id="outlook-sec">
@@ -879,40 +881,42 @@ a.rd:active { background: var(--well); }
   function sum(a, i, n) { var t = 0; for (var k = i; k < i + n; k++) t += a[k] || 0; return t; }
   window.drawSnow = function (d) {
     var el = document.getElementById('snowchart'); if (!el || !d || !d.tempF) return false;
-    var N = Math.min(120, d.tempF.length), nb = Math.floor(N / 3), W = 300, H = 170, top = 4, bot = H - 4, bw = W / nb, i, j, B = [];
+    var N = Math.min(120, d.tempF.length), nb = Math.floor(N / 3), W = 340, H = 180, COL = W / 5, bw = W / nb, i, j, B = [];
     for (i = 0; i < nb; i++) {
       var i0 = i * 3, wetW = 0, sg = 0, mx = 0;
       for (j = i0; j < i0 + 3; j++) { if (d.snowGivenWet[j] != null) { wetW += d.pWet[j]; sg += d.snowGivenWet[j] * d.pWet[j]; } mx = Math.max(mx, d.pWet[j]); }
       B.push({ snow: sum(d.snowIn, i0, 3), liq: sum(d.liquidIn, i0, 3), pWet: mx, sgw: wetW ? sg / wetW : null, t: sum(d.tempF, i0, 3) / 3, t10: sum(d.t10, i0, 3) / 3, t90: sum(d.t90, i0, 3) / 3 });
     }
-    var lo = Math.min(28, Math.min.apply(null, B.map(function (b) { return b.t10; }))) - 1, hi = 35, sc = (bot - top) / (hi - lo);
-    var ty = function (t) { return top + (hi - Math.min(t, hi)) * sc; };
-    var X = function (k) { return (k + 0.5) * bw; }, f1 = function (v) { return v.toFixed(1); }, pc = function (v) { return (v * 100).toFixed(2) + '%'; };
-    var days = Math.floor(N / 24), wd0 = new Date(d.start.slice(0, 10) + 'T12:00:00Z').getUTCDay();
-    var hd = '<div class="days" aria-hidden="true">', labs = '', t;
-    for (i = 0; i < days; i++) hd += '<span class="d' + (i === 0 ? ' today-l' : '') + '" style="left:' + pc((i * 8 + 4) / nb) + '">' + DN[(wd0 + i) % 7] + '</span>';
+    var lo = Math.min(28, Math.min.apply(null, B.map(function (b) { return b.t10; }))) - 1, hi = 35, sc = H / (hi - lo);
+    var ty = function (t) { return (hi - Math.min(t, hi)) * sc; };
+    var X = function (k) { return (k + 0.5) * bw; }, f1 = function (v) { return v.toFixed(1); }, pc = function (y) { return ((y + 10) / (H + 20) * 100).toFixed(2) + '%'; }, lp = function (v) { return (v * 100).toFixed(2) + '%'; };
+    var days = Math.floor(N / 24), wd0 = new Date(d.start.slice(0, 10) + 'T12:00:00Z').getUTCDay(), total = 0, t;
+    for (i = 0; i < N; i++) total += d.snowIn[i] || 0;
+    var hd = '<div class="chart-title"><h3>Snow and temperature</h3></div><div class="stats"><div class="stat"><div class="num">' + Math.round(total) + '</div><div class="cap">Total snow (in)</div></div></div>'
+      + '<div class="legend"><span><svg viewBox="0 0 10 10" aria-hidden="true"><circle class="d-ink" cx="5" cy="5" r="4.5"/></svg>Snow</span><span><svg viewBox="0 0 10 10" aria-hidden="true"><circle class="d-mix" cx="5" cy="5" r="4.5"/></svg>Mix</span><span><svg viewBox="0 0 10 10" aria-hidden="true"><circle class="d-grey" cx="5" cy="5" r="4.5"/></svg>Rain</span><span><svg viewBox="0 0 16 10" aria-hidden="true"><line class="tl-l" x1="0" y1="5" x2="16" y2="5"/></svg>Temp</span></div>'
+      + '<div class="days" aria-hidden="true">', labs = '';
+    for (i = 0; i < days; i++) hd += '<span class="d' + (i === 0 ? ' today-l' : '') + '" style="left:' + lp((i * 8 + 4) / nb) + '">' + DN[(wd0 + i) % 7] + '</span>';
     hd += '</div>';
-    var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Five day temperature and expected snowfall, with a total for each day">';
+    var s = '<svg class="chart" viewBox="0 -10 ' + W + ' ' + (H + 20) + '" role="img" aria-label="Five day temperature and expected snowfall, with a total for each day"><rect class="today" x="0" y="0" width="' + COL + '" height="' + H + '"/>';
     for (t = Math.ceil(lo / 5) * 5; t <= hi; t += 5) {
       if (Math.abs(t - 32) * sc < 12) continue;
-      s += '<line x1="0" x2="' + W + '" y1="' + f1(ty(t)) + '" y2="' + f1(ty(t)) + '" class="frz" style="stroke-linecap:round"/>';
-      labs += '<span class="yl2 L" style="top:' + pc(ty(t) / H) + '">' + t + '\u00b0</span>';
+      if (ty(t) < H) s += '<line class="hl" x1="0" y1="' + f1(ty(t)) + '" x2="' + W + '" y2="' + f1(ty(t)) + '"/>';
+      labs += '<span class="yl2 L" style="top:' + pc(ty(t)) + '">' + t + '\u00b0</span>';
     }
-    for (i = 0; i < days; i++) {
-      s += '<line x1="' + f1(i * 8 * bw) + '" x2="' + f1(i * 8 * bw) + '" y1="0" y2="' + H + '" class="vl"/>';
-      labs += '<span class="snow-tot" style="left:' + pc((i * 8 + 4) / nb) + ';top:' + pc(22 / H) + '">' + Math.round(sum(d.snowIn, i * 24, 24)) + ' in</span>';
-    }
+    for (i = 1; i < days; i++) s += '<line class="vl" x1="' + f1(i * COL) + '" y1="0" x2="' + f1(i * COL) + '" y2="' + H + '"/>';
+    for (i = 0; i < days; i++) labs += '<span class="snow-tot" style="left:' + lp((i * 8 + 4) / nb) + ';top:' + pc(30) + '">' + Math.round(sum(d.snowIn, i * 24, 24)) + ' in</span>';
+    s += '<line class="base" x1="0" y1="' + H + '" x2="' + W + '" y2="' + H + '"/>';
     var up = '', dn = '';
     for (i = 0; i < nb; i++) { up += (i ? ' ' : '') + f1(X(i)) + ',' + f1(ty(B[i].t90)); dn = f1(X(i)) + ',' + f1(ty(B[i].t10)) + (dn ? ' ' : '') + dn; }
     s += '<polygon points="' + up + ' ' + dn + '" style="fill:rgba(128,128,128,.14)"/>';
     for (i = 0; i < nb; i++) {
       var b = B[i]; if (b.pWet < 0.1 || b.liq < 0.005) continue;
       var ph = b.sgw == null || b.sgw < 0.3 ? 'rain' : b.sgw >= 0.7 ? 'snow' : 'mix';
-      var h = ph === 'rain' ? 3 : Math.min(58, Math.max(2, b.snow / 2.5 * 58));
-      s += '<rect x="' + f1(i * bw + 0.6) + '" y="' + f1(bot - h) + '" width="' + f1(bw - 1.2) + '" height="' + f1(h) + '" rx="1.5" style="fill:' + (ph === 'snow' ? 'var(--ink)' : ph === 'mix' ? 'var(--mix)' : 'var(--grey)') + '" opacity="' + (0.55 + 0.45 * b.pWet).toFixed(2) + '"/>';
+      var h = ph === 'rain' ? 4 : Math.min(85, Math.max(3, b.snow / 2.5 * 85));
+      s += '<rect x="' + f1(i * bw + 0.6) + '" y="' + f1(H - h) + '" width="' + f1(bw - 1.2) + '" height="' + f1(h) + '" rx="1.5" style="fill:' + (ph === 'snow' ? 'var(--ink)' : ph === 'mix' ? 'var(--mix)' : 'var(--grey)') + '" opacity="' + (0.55 + 0.45 * b.pWet).toFixed(2) + '"/>';
     }
-    s += '<line x1="0" x2="' + W + '" y1="' + f1(ty(32)) + '" y2="' + f1(ty(32)) + '" class="ln-ink2"/>';
-    labs += '<span class="yl2 L" style="top:' + pc(ty(32) / H) + '">32\u00b0</span>';
+    s += '<line class="frz" x1="0" y1="' + f1(ty(32)) + '" x2="' + W + '" y2="' + f1(ty(32)) + '"/>';
+    labs += '<span class="yl2 L" style="top:' + pc(ty(32)) + '">32\u00b0</span>';
     var segs = [], cur = [];
     for (i = 0; i < nb; i++) {
       var tv = B[i].t;
@@ -921,7 +925,7 @@ a.rd:active { background: var(--well); }
     }
     if (cur.length) segs.push(cur);
     var dd = segs.map(function (sg) { return 'M' + sg.map(function (p) { return f1(p[0]) + ',' + f1(ty(p[1])); }).join(' L'); }).join(' ');
-    s += '<path d="' + dd + '" fill="none" style="stroke:var(--tline)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+    s += '<path class="ln-tl" d="' + dd + '"/></svg>';
     el.innerHTML = hd + '<div class="plot">' + s + labs + '</div>';
     return true;
   };
