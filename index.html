@@ -213,7 +213,7 @@ a.rd:active { background: var(--well); }
 .rd-s.red i { background: #d03a2c; }
 .rd-s.na i { background: var(--line); }
 /* Source popup */
-#outlook-sec .sh { justify-content: flex-start; align-items: baseline; gap: 14px; }
+#outlook-sec .sh, section[aria-labelledby="h-fc"] .sh { justify-content: flex-start; align-items: baseline; gap: 14px; }
 .src-l { background: none; border: 0; padding: 0; margin: 0; font: inherit; font-size: 13px; line-height: 1.3; color: var(--ink-2); text-decoration: underline; text-decoration-color: rgba(128,128,128,.5); text-decoration-thickness: 1.5px; text-underline-offset: 5px; white-space: nowrap; }
 .src-t { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .src-n { text-decoration: underline; text-decoration-color: rgba(128,128,128,.5); text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
@@ -524,7 +524,7 @@ a.rd:active { background: var(--well); }
 
 
 <section aria-labelledby="h-fc">
-<div class="sh"><h2 id="h-fc">Next 5 days</h2></div>
+<div class="sh"><h2 id="h-fc">Next 5 days</h2><button type="button" class="src-l src-t" data-k="NOAA-5">NOAA</button></div>
 <div class="fc-body">
 <div id="b1"></div>
 <div id="b2"></div>
@@ -719,9 +719,7 @@ a.rd:active { background: var(--well); }
     'Wind-Forecast': [NOAA, 'Wind, forecast', grid + 'Sustained wind for the current hour.'],
     'Temp-Observed': [SNO, 'Temp, observed', 'Air temperature at 5,380 ft from the latest hourly reading. Run by the USDA Natural Resources Conservation Service.'],
     'Precip-Observed': [SNO, 'Precip, observed', 'Liquid precipitation measured over the past 6 hours at 5,380 ft. Run by the USDA Natural Resources Conservation Service.'],
-    'Temp-5': [NOAA, 'Temperature, next 5 days', grid + 'Air temperature, hourly, for the next five days.'],
-    'Precip-5': [NOAA, 'Snow and precipitation, next 5 days', grid + 'Snowfall in inches for each eight hour period, and the chance of precipitation.'],
-    'Wind-5': [NOAA, 'Wind, next 5 days', grid + 'Sustained wind and gusts, hourly, for the next five days.'],
+    'NOAA-5': [NOAA, 'Next 5 days', grid + 'Temperature, snowfall, chance of precipitation and wind for the next five days.'],
     'Snow-5': [EC, 'Total snow, next 5 days', 'Expected snowfall and temperature from the 50 runs of the European ensemble forecast for the base area at 5,380 ft. Bar color shows whether most runs bring snow, a mix or rain. Daily totals add up the hourly snowfall. Updated hourly.'],
     'Outlook': [EC, 'Beyond 5 days', 'Written from the 50 runs of the European ensemble forecast for the base area at 5,380 ft. It counts how many runs bring snow or rain on each day, so more agreement means more confident wording. Updated hourly.'],
     'Temp-Observed-nwac': [NWACB, 'Temp, observed', 'Air temperature at the Meadows Base station, 5,380 ft, from the latest hourly reading. Used when the SNOTEL station is not reporting.'],
@@ -989,7 +987,7 @@ a.rd:active { background: var(--well); }
   function dot(c) { return '<svg viewBox="0 0 10 10" aria-hidden="true"><circle class="' + c + '" cx="5" cy="5" r="4.5"/></svg>'; }
   var VB = 'viewBox="0 -10 340 ' + (H + 20) + '"';
   function block(title, legend, stats, svg, ticks, labels, extra, cls) {
-    return '<div class="chart-block' + (cls || '') + '"><div class="chart-title"><h3>' + title + '</h3><button type="button" class="src-l src-t" data-k="' + ({ 'Temperature (\u00b0F)': 'Temp-5', 'Snow and precipitation': 'Precip-5', 'Wind (mph)': 'Wind-5' }[title] || '') + '">NOAA</button></div><div class="stats">' +
+    return '<div class="chart-block' + (cls || '') + '"><div class="chart-title"><h3>' + title + '</h3></div><div class="stats">' +
       stats.map(function (s) { return '<div class="stat"><div class="num">' + s[0] + '</div><div class="cap">' + s[1] + '</div></div>'; }).join('') +
       '</div><div class="legend">' + legend + '</div>' + days(labels) + '<div class="plot">' + ylabs(ticks) + svg + '</div>' + axis() + (extra || '') + '</div>';
   }

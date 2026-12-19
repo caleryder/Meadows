@@ -49,7 +49,7 @@
   function dot(c) { return '<svg viewBox="0 0 10 10" aria-hidden="true"><circle class="' + c + '" cx="5" cy="5" r="4.5"/></svg>'; }
   var VB = 'viewBox="0 -10 340 ' + (H + 20) + '"';
   function block(title, legend, stats, svg, ticks, labels, extra, cls) {
-    return '<div class="chart-block' + (cls || '') + '"><div class="chart-title"><h3>' + title + '</h3><button type="button" class="src-l src-t" data-k="' + ({ 'Temperature (\u00b0F)': 'Temp-5', 'Snow and precipitation': 'Precip-5', 'Wind (mph)': 'Wind-5' }[title] || '') + '">NOAA</button></div><div class="stats">' +
+    return '<div class="chart-block' + (cls || '') + '"><div class="chart-title"><h3>' + title + '</h3></div><div class="stats">' +
       stats.map(function (s) { return '<div class="stat"><div class="num">' + s[0] + '</div><div class="cap">' + s[1] + '</div></div>'; }).join('') +
       '</div><div class="legend">' + legend + '</div>' + days(labels) + '<div class="plot">' + ylabs(ticks) + svg + '</div>' + axis() + (extra || '') + '</div>';
   }

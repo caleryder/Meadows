@@ -38,21 +38,22 @@ async function snotelDepth() {
   const begin = pstDay(Date.now() - (DAYS + 2) * 86400e3), end = pstDay(Date.now());
   try {
     const j = await get('https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=' + encodeURIComponent(STATION)
-      + `&elements=SNWD&duration=HOURLY&beginDate=${begin}&endDate=${end}`, 'json', 2, 20000);
-    const s = j[0].data.find((d) => d.stationElement.elementCode === 'SNWD').values;
-    return s.filter((v) => v.value != null).map((v) => ({ ms: Date.parse(v.date.replace(' ', 'T') + ':00-08:00'), v: +v.value }));
+      + `&elements=SNWD,WTEQ&duration=HOURLY&beginDate=${begin}&endDate=${end}`, 'json', 2, 20000);
+    const ser = (code) => { const e = j[0].data.find((d) => d.stationElement.elementCode === code); return e ? e.values.filter((v) => v.value != null).map((v) => ({ ms: Date.parse(v.date.replace(' ', 'T') + ':00-08:00'), v: +v.value })) : []; };
+    return { depth: ser('SNWD'), swe: ser('WTEQ') };
   } catch (e) { console.error('snotel rest failed:', e.message); }
   const csv = await get('https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/hourly/'
-    + encodeURIComponent(STATION) + `%7Cid=%22%22%7Cname/-${(DAYS + 2) * 24},0/SNWD::value`, 'text', 3, 40000);
+    + encodeURIComponent(STATION) + `%7Cid=%22%22%7Cname/-${(DAYS + 2) * 24},0/SNWD::value,WTEQ::value`, 'text', 3, 40000);
   const lines = csv.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'));
-  const out = [];
+  const depth = [], swe = [];
   for (const l of lines.slice(1)) {
     const c = l.split(',');
     if (!/^\d{4}-\d\d-\d\d$/.test(c[0])) continue;
-    const v = parseFloat(c[2]);
-    if (!isNaN(v)) out.push({ ms: Date.parse(`${c[0]}T${c[1]}:00-08:00`), v });
+    const ms = Date.parse(`${c[0]}T${c[1]}:00-08:00`), d = parseFloat(c[2]), w = parseFloat(c[3]);
+    if (!isNaN(d)) depth.push({ ms, v: d });
+    if (!isNaN(w)) swe.push({ ms, v: w });
   }
-  return out;
+  return { depth, swe };
 }
 function observed(series, days) {
   const s = series.slice().sort((a, b) => a.ms - b.ms);
@@ -100,6 +101,25 @@ async function ecmwfPrev(days) {
   }
   console.log('ecmwf runs fetched', cache.size, 'failed jobs', fails, firstErr);
   if (!cache.size) throw new Error('no ECMWF runs: ' + firstErr);
+  return out;
+}
+
+// ---- ECMWF ensemble average (what the chart shows): our own snapshots.
+function ensFromLog(days) {
+  const snaps = readdirSync(`${LOG}/snap`).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(`${LOG}/snap/${f}`, 'utf8')))
+    .filter((s) => s.ecmwf && s.ecmwf.snowIn && s.ecmwf.start).map((s) => ({ at: Date.parse(s.savedAt), t0: Date.parse(s.ecmwf.start + ':00-08:00'), v: s.ecmwf.snowIn }));
+  const out = {};
+  for (const n of LEADS) {
+    out[n] = {};
+    for (const d of days) {
+      const noon = Date.parse(d + 'T12:00:00-08:00'), target = noon - n * 86400e3;
+      const best = snaps.filter((x) => x.at <= target + 3 * 3600e3 && x.at >= target - 3 * 3600e3).sort((a, b) => Math.abs(a.at - target) - Math.abs(b.at - target))[0];
+      if (!best) continue;
+      let sum = 0, cnt = 0; const d0 = Date.parse(d + 'T00:00:00-08:00');
+      for (let k = 0; k < 24; k++) { const v = best.v[Math.round((d0 + k * 3600e3 - best.t0) / 3600e3)]; if (v != null) { sum += v; cnt++; } }
+      if (cnt >= 22) out[n][d] = r1(sum);
+    }
+  }
   return out;
 }
 
@@ -153,7 +173,7 @@ function extras(pred, obs, days) {
   const res = {};
   for (const n of LEADS) {
     const P = (d) => (pred[n] && pred[n][d] != null ? pred[n][d] : null);
-    let bp = 0, bo = 0, kb = 0, okb = 0, tp = 0, to = 0, nd = 0, f2 = 0, f2n = 0, big = 0, bigHit = 0, fa = 0, predBig = 0;
+    let called = 0, calledOk = 0, bp = 0, bo = 0, kb = 0, okb = 0, tp = 0, to = 0, nd = 0, f2 = 0, f2n = 0, big = 0, bigHit = 0, fa = 0, predBig = 0;
     for (let i = 0; i + 2 < days.length; i += 3) {
       const w = days.slice(i, i + 3), ps = w.map(P), os = w.map((d) => obs[d]);
       if (ps.includes(null) || os.some((v) => v == null)) continue;
@@ -166,28 +186,31 @@ function extras(pred, obs, days) {
       nd++; tp += p; to += o;
       if (p >= MIN_IN || o >= MIN_IN) { f2n++; if (o > 0 && p >= 0.5 * o && p <= 2 * o) f2++; }
       if (o >= 3) { big++; if (p >= 2) bigHit++; }
+      if (p >= 2) { called++; if (o >= 1) calledOk++; }
       if (p >= 3) { predBig++; if (o < 1) fa++; }
     }
     res[n] = { blocks3: { scored: kb, within30: okb, predictedIn: r1(bp), measuredIn: r1(bo) },
       totals: { days: nd, predictedIn: r1(tp), measuredIn: r1(to) },
-      withinFactor2: { scored: f2n, hit: f2 }, bigDays: { measuredAtLeast3: big, forecastAtLeast2: bigHit, forecastAtLeast3: predBig, ofThoseMeasuredUnder1: fa } };
+      withinFactor2: { scored: f2n, hit: f2 }, calledSnow: { forecastAtLeast2: called, measuredAtLeast1: calledOk }, bigDays: { measuredAtLeast3: big, forecastAtLeast2: bigHit, forecastAtLeast3: predBig, ofThoseMeasuredUnder1: fa } };
   }
   return res;
 }
 const days = dayList(), errors = [];
 let obs = {};
-try { obs = observed(await snotelDepth(), days); } catch (e) { errors.push('observed: ' + e.message); }
-let ec = {}, no = {};
+let obsSwe = {};
+try { const sn = await snotelDepth(); obs = observed(sn.depth, days); obsSwe = observed(sn.swe, days); } catch (e) { errors.push('observed: ' + e.message); }
+let ec = {}, no = {}, en = {};
 try { ec = await ecmwfPrev(days); } catch (e) { errors.push('ecmwf: ' + e.message); }
 try { no = noaaFromLog(days); } catch (e) { errors.push('noaa: ' + e.message); }
+try { en = ensFromLog(days); } catch (e) { errors.push('ensemble: ' + e.message); }
 if (!Object.keys(obs).length) { console.error('no measured data, keeping the last result', errors); process.exit(1); }
 const out = {
   generatedAt: new Date().toISOString(), windowDays: DAYS,
   rule: { tolerance: TOL, bothUnderIn: MIN_IN, scored: 'days where the forecast or the measured snow is at least 1 in', measured: 'SNOTEL Mt Hood Test Site snow depth gain' },
   observedDays: Object.keys(obs).length, errors,
-  ecmwf: score(ec, obs, days), noaa: score(no, obs, days), observed: obs,
-  more: { ecmwf: extras(ec, obs, days), noaa: extras(no, obs, days) }, predicted: { ecmwf: ec, noaa: no },
+  ecmwf: score(ec, obs, days), ecmwfAverage: score(en, obs, days), noaa: score(no, obs, days), observed: obs, observedWaterIn: obsSwe,
+  more: { ecmwf: extras(ec, obs, days), ecmwfAverage: extras(en, obs, days), noaa: extras(no, obs, days) }, predicted: { ecmwf: ec, ecmwfAverage: en, noaa: no },
 };
 writeFileSync(`${LOG}/accuracy.json`, JSON.stringify(out, null, 1));
-for (const k of ['ecmwf', 'noaa']) console.log(k, LEADS.map((n) => `${n}d: ${out[k][n].accurateDays}/${out[k][n].scoredDays}`).join('  '));
+for (const k of ['ecmwf', 'ecmwfAverage', 'noaa']) console.log(k, LEADS.map((n) => `${n}d: ${out[k][n].accurateDays}/${out[k][n].scoredDays}`).join('  '));
 console.log('observed days', out.observedDays, errors);
