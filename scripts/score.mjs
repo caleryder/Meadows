@@ -82,7 +82,8 @@ async function ecmwfPrev(days) {
   const out = {};
   for (const n of LEADS) {
     const key = Object.keys(j.hourly).find((k) => k.startsWith(`snowfall_previous_day${n}`));
-    if (!key) throw new Error('no ' + n + ' day series');
+    if (!key) throw new Error('no ' + n + ' day series; keys: ' + Object.keys(j.hourly).join(','));
+    const nn = j.hourly[key].filter((v) => v != null).length; console.log('ecmwf', key, 'non-null', nn, 'of', j.hourly.time.length, 'first', j.hourly.time[0]);
     const sum = {}, cnt = {};
     j.hourly.time.forEach((t, i) => { const v = j.hourly[key][i]; if (v == null) return; const d = t.slice(0, 10); sum[d] = (sum[d] || 0) + v / 2.54; cnt[d] = (cnt[d] || 0) + 1; });
     out[n] = {};
