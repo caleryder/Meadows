@@ -1,3 +1,12 @@
 {
-  "functions": { "api/conditions.js": { "maxDuration": 45 } }
+  "functions": {
+    "api/conditions.js": {
+      "maxDuration": 45
+    }
+  },
+  "git": {
+    "deploymentEnabled": {
+      "forecast-log": false
+    }
+  }
 }
