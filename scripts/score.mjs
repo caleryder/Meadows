@@ -148,6 +148,32 @@ function score(pred, obs, days) {
   return res;
 }
 
+// Extra views of the same data: storm-sized totals over 3-day blocks, overall bias, and whether real snow days were caught.
+function extras(pred, obs, days) {
+  const res = {};
+  for (const n of LEADS) {
+    const P = (d) => (pred[n] && pred[n][d] != null ? pred[n][d] : null);
+    let bp = 0, bo = 0, kb = 0, okb = 0, tp = 0, to = 0, nd = 0, f2 = 0, f2n = 0, big = 0, bigHit = 0, fa = 0, predBig = 0;
+    for (let i = 0; i + 2 < days.length; i += 3) {
+      const w = days.slice(i, i + 3), ps = w.map(P), os = w.map((d) => obs[d]);
+      if (ps.includes(null) || os.some((v) => v == null)) continue;
+      const sp = ps.reduce((a, b) => a + b, 0), so = os.reduce((a, b) => a + b, 0);
+      if (sp < 2 && so < 2) continue;
+      kb++; bp += sp; bo += so; if (Math.abs(sp - so) <= TOL * so) okb++;
+    }
+    for (const d of days) {
+      const p = P(d), o = obs[d]; if (p == null || o == null) continue;
+      nd++; tp += p; to += o;
+      if (p >= MIN_IN || o >= MIN_IN) { f2n++; if (o > 0 && p >= 0.5 * o && p <= 2 * o) f2++; }
+      if (o >= 3) { big++; if (p >= 2) bigHit++; }
+      if (p >= 3) { predBig++; if (o < 1) fa++; }
+    }
+    res[n] = { blocks3: { scored: kb, within30: okb, predictedIn: r1(bp), measuredIn: r1(bo) },
+      totals: { days: nd, predictedIn: r1(tp), measuredIn: r1(to) },
+      withinFactor2: { scored: f2n, hit: f2 }, bigDays: { measuredAtLeast3: big, forecastAtLeast2: bigHit, forecastAtLeast3: predBig, ofThoseMeasuredUnder1: fa } };
+  }
+  return res;
+}
 const days = dayList(), errors = [];
 let obs = {};
 try { obs = observed(await snotelDepth(), days); } catch (e) { errors.push('observed: ' + e.message); }
@@ -159,6 +185,7 @@ const out = {
   rule: { tolerance: TOL, bothUnderIn: MIN_IN, scored: 'days where the forecast or the measured snow is at least 1 in', measured: 'SNOTEL Mt Hood Test Site snow depth gain' },
   observedDays: Object.keys(obs).length, errors,
   ecmwf: score(ec, obs, days), noaa: score(no, obs, days), observed: obs,
+  more: { ecmwf: extras(ec, obs, days), noaa: extras(no, obs, days) }, predicted: { ecmwf: ec, noaa: no },
 };
 writeFileSync(`${LOG}/accuracy.json`, JSON.stringify(out, null, 1));
 for (const k of ['ecmwf', 'noaa']) console.log(k, LEADS.map((n) => `${n}d: ${out[k][n].accurateDays}/${out[k][n].scoredDays}`).join('  '));
