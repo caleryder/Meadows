@@ -909,11 +909,14 @@ a.rd:active { background: var(--well); }
     var up = '', dn = '';
     for (i = 0; i < nb; i++) { up += (i ? ' ' : '') + f1(X(i)) + ',' + f1(ty(B[i].t90)); dn = f1(X(i)) + ',' + f1(ty(B[i].t10)) + (dn ? ' ' : '') + dn; }
     s += '<polygon points="' + up + ' ' + dn + '" style="fill:rgba(128,128,128,.14)"/>';
-    for (i = 0; i < nb; i++) {
-      var b = B[i]; if (b.pWet < 0.1 || b.liq < 0.005) continue;
-      var ph = b.sgw == null || b.sgw < 0.3 ? 'rain' : b.sgw >= 0.7 ? 'snow' : 'mix';
-      var h = ph === 'rain' ? 4 : Math.min(85, Math.max(3, b.snow / 2.5 * 85));
-      s += '<rect x="' + f1(i * bw + 0.6) + '" y="' + f1(H - h) + '" width="' + f1(bw - 1.2) + '" height="' + f1(h) + '" rx="1.5" style="fill:' + (ph === 'snow' ? 'var(--ink)' : ph === 'mix' ? 'var(--mix)' : 'var(--grey)') + '" opacity="' + (0.55 + 0.45 * b.pWet).toFixed(2) + '"/>';
+    var nB = Math.floor(N / 8), bwB = W / nB, BW = 13;
+    for (i = 0; i < nB; i++) {
+      var k0 = i * 8, wW = 0, sgg = 0, mxp = 0, sn = sum(d.snowIn, k0, 8), lq = sum(d.liquidIn, k0, 8);
+      for (j = k0; j < k0 + 8; j++) { if (d.snowGivenWet[j] != null) { wW += d.pWet[j]; sgg += d.snowGivenWet[j] * d.pWet[j]; } mxp = Math.max(mxp, d.pWet[j]); }
+      if (mxp < 0.1 || lq < 0.01) continue;
+      var sw8 = wW ? sgg / wW : null, ph = sw8 == null || sw8 < 0.3 ? 'rain' : sw8 >= 0.7 ? 'snow' : 'mix';
+      var h = ph === 'rain' ? 4 : Math.min(85, Math.max(3, sn / 5 * 85));
+      s += '<rect x="' + f1(i * bwB + (bwB - BW) / 2) + '" y="' + f1(H - h) + '" width="' + BW + '" height="' + f1(h) + '" rx="1.5" style="fill:' + (ph === 'snow' ? 'var(--ink)' : ph === 'mix' ? 'var(--mix)' : 'var(--grey)') + '" opacity="' + (0.55 + 0.45 * mxp).toFixed(2) + '"/>';
     }
     s += '<line class="frz" x1="0" y1="' + f1(ty(32)) + '" x2="' + W + '" y2="' + f1(ty(32)) + '"/>';
     labs += '<span class="yl2 L" style="top:' + pc(ty(32)) + '">32\u00b0</span>';
