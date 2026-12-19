@@ -74,21 +74,32 @@ function observed(series, days) {
   return out;
 }
 
-// ---- ECMWF: Open-Meteo previous-runs archive (deterministic ECMWF IFS 0.25 degree, base elevation).
+// ---- ECMWF: Open-Meteo single-runs archive (ECMWF IFS 9 km, base elevation). One archived run per day and lead.
+// "N days ahead" = the 00/06/12/18 UTC run closest before (noon of the day minus N x 24h).
 async function ecmwfPrev(days) {
-  const hourly = LEADS.map((n) => `snowfall_previous_day${n}`).join(',');
-  const j = await get('https://previous-runs-api.open-meteo.com/v1/forecast?latitude=45.33&longitude=-121.67&elevation=1640'
-    + `&hourly=${hourly}&models=ecmwf_ifs025&past_days=${DAYS + 2}&forecast_days=1&timezone=America%2FLos_Angeles`);
-  const out = {};
-  for (const n of LEADS) {
-    const key = Object.keys(j.hourly).find((k) => k.startsWith(`snowfall_previous_day${n}`));
-    if (!key) throw new Error('no ' + n + ' day series; keys: ' + Object.keys(j.hourly).join(','));
-    const nn = j.hourly[key].filter((v) => v != null).length; console.log('ecmwf', key, 'non-null', nn, 'of', j.hourly.time.length, 'first', j.hourly.time[0]);
-    const sum = {}, cnt = {};
-    j.hourly.time.forEach((t, i) => { const v = j.hourly[key][i]; if (v == null) return; const d = t.slice(0, 10); sum[d] = (sum[d] || 0) + v / 2.54; cnt[d] = (cnt[d] || 0) + 1; });
-    out[n] = {};
-    for (const d of days) if ((cnt[d] || 0) >= 22) out[n][d] = r1(sum[d]);
+  const out = {}; LEADS.forEach((n) => (out[n] = {}));
+  const jobs = [];
+  for (const n of LEADS) for (const d of days) {
+    const target = Date.parse(d + 'T12:00:00-08:00') - n * 86400e3;
+    const run = new Date(Math.floor(target / (6 * 3600e3)) * 6 * 3600e3).toISOString().slice(0, 16);
+    jobs.push({ n, d, run });
   }
+  const cache = new Map();
+  let fails = 0, firstErr = '';
+  for (const { n, d, run } of jobs) {
+    try {
+      if (!cache.has(run)) {
+        const j = await get('https://single-runs-api.open-meteo.com/v1/forecast?latitude=45.33&longitude=-121.67&elevation=1640'
+          + `&run=${encodeURIComponent(run)}&hourly=snowfall&models=ecmwf_ifs&forecast_days=9&timezone=America%2FLos_Angeles`, 'json', 2, 25000);
+        cache.set(run, j.hourly);
+      }
+      const h = cache.get(run); let sum = 0, cnt = 0;
+      h.time.forEach((t, i) => { if (t.slice(0, 10) === d && h.snowfall[i] != null) { sum += h.snowfall[i] / 2.54; cnt++; } });
+      if (cnt >= 22) out[n][d] = r1(sum);
+    } catch (e) { fails++; firstErr = firstErr || e.message; }
+  }
+  console.log('ecmwf runs fetched', cache.size, 'failed jobs', fails, firstErr);
+  if (!cache.size) throw new Error('no ECMWF runs: ' + firstErr);
   return out;
 }
 
