@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-19T20:10:32.409Z",
+ "generatedAt": "2026-12-19T20:12:17.452Z",
  "windowDays": 30,
  "rule": {
   "tolerance": 0.3,
@@ -11,25 +11,424 @@
  "errors": [],
  "ecmwf": {
   "1": {
-   "scoredDays": 0,
+   "scoredDays": 21,
    "accurateDays": 0,
-   "pct": null,
-   "avgMissIn": null,
-   "rows": []
+   "pct": 0,
+   "avgMissIn": 2.2,
+   "rows": [
+    {
+     "date": "2026-11-19",
+     "predicted": 0.7,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-22",
+     "predicted": 0.4,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-23",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-24",
+     "predicted": 0.4,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-26",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-27",
+     "predicted": 1.2,
+     "measured": 2,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-28",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-01",
+     "predicted": 1.4,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-03",
+     "predicted": 1.6,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-04",
+     "predicted": 0.2,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-06",
+     "predicted": 0,
+     "measured": 2,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-07",
+     "predicted": 0,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-08",
+     "predicted": 0.5,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-10",
+     "predicted": 5.4,
+     "measured": 12,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-11",
+     "predicted": 3.7,
+     "measured": 10,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-12",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-13",
+     "predicted": 5.8,
+     "measured": 2,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-15",
+     "predicted": 5.2,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-16",
+     "predicted": 1.9,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-17",
+     "predicted": 1.4,
+     "measured": 4,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-18",
+     "predicted": 8.3,
+     "measured": 4,
+     "accurate": false
+    }
+   ]
   },
   "2": {
-   "scoredDays": 0,
-   "accurateDays": 0,
-   "pct": null,
-   "avgMissIn": null,
-   "rows": []
+   "scoredDays": 23,
+   "accurateDays": 1,
+   "pct": 4,
+   "avgMissIn": 2.2,
+   "rows": [
+    {
+     "date": "2026-11-19",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-22",
+     "predicted": 0.7,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-23",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-24",
+     "predicted": 0.1,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-26",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-27",
+     "predicted": 0.4,
+     "measured": 2,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-28",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-30",
+     "predicted": 1.5,
+     "measured": 0,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-01",
+     "predicted": 0.9,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-03",
+     "predicted": 2.5,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-04",
+     "predicted": 0.1,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-06",
+     "predicted": 0,
+     "measured": 2,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-07",
+     "predicted": 0,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-08",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-10",
+     "predicted": 5.6,
+     "measured": 12,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-11",
+     "predicted": 2.8,
+     "measured": 10,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-12",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-13",
+     "predicted": 5,
+     "measured": 2,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-14",
+     "predicted": 1.5,
+     "measured": 0,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-15",
+     "predicted": 6.1,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-16",
+     "predicted": 3.1,
+     "measured": 3,
+     "accurate": true
+    },
+    {
+     "date": "2026-12-17",
+     "predicted": 0.5,
+     "measured": 4,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-18",
+     "predicted": 5.8,
+     "measured": 4,
+     "accurate": false
+    }
+   ]
   },
   "3": {
-   "scoredDays": 0,
-   "accurateDays": 0,
-   "pct": null,
-   "avgMissIn": null,
-   "rows": []
+   "scoredDays": 22,
+   "accurateDays": 2,
+   "pct": 9,
+   "avgMissIn": 1.9,
+   "rows": [
+    {
+     "date": "2026-11-19",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-22",
+     "predicted": 0.6,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-23",
+     "predicted": 0.1,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-24",
+     "predicted": 1.1,
+     "measured": 1,
+     "accurate": true
+    },
+    {
+     "date": "2026-11-26",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-27",
+     "predicted": 0.1,
+     "measured": 2,
+     "accurate": false
+    },
+    {
+     "date": "2026-11-28",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-01",
+     "predicted": 1.5,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-03",
+     "predicted": 1.8,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-04",
+     "predicted": 0.6,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-06",
+     "predicted": 0.1,
+     "measured": 2,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-07",
+     "predicted": 0,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-08",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-10",
+     "predicted": 6.3,
+     "measured": 12,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-11",
+     "predicted": 1.9,
+     "measured": 10,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-12",
+     "predicted": 0,
+     "measured": 1,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-13",
+     "predicted": 4.2,
+     "measured": 2,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-14",
+     "predicted": 1.1,
+     "measured": 0,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-15",
+     "predicted": 3.3,
+     "measured": 3,
+     "accurate": true
+    },
+    {
+     "date": "2026-12-16",
+     "predicted": 2,
+     "measured": 3,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-17",
+     "predicted": 1.3,
+     "measured": 4,
+     "accurate": false
+    },
+    {
+     "date": "2026-12-18",
+     "predicted": 5.7,
+     "measured": 4,
+     "accurate": false
+    }
+   ]
   }
  },
  "noaa": {
