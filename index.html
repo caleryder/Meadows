@@ -140,6 +140,7 @@ h3 { margin: 0; font-size: 16px; font-weight: var(--wn); letter-spacing: 0; text
 .legend svg[viewBox="0 0 16 10"] { width: 20px; }
 .stats { display: flex; gap: 36px; padding: 22px 0 16px; }
 .num { font-size: 60px; font-weight: calc(var(--wn, 400) + 100); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stats-b { padding: 8px 0 0; }
 .stat { display: flex; align-items: flex-end; gap: 10px; }
 .cap { font-size: 13px; font-weight: var(--wn); letter-spacing: 0; text-transform: none; color: var(--ink-2); margin: 0 0 6px; line-height: 1.3; }
 .chart { width: 100%; height: auto; display: block; overflow: visible; }
@@ -773,7 +774,7 @@ a.rd:active { background: var(--well); }
     var X = function (k) { return (k + 0.5) * bw; }, f1 = function (v) { return v.toFixed(1); }, pc = function (y) { return ((y + 10) / (H + 20) * 100).toFixed(2) + '%'; }, lp = function (v) { return (v * 100).toFixed(2) + '%'; };
     var days = Math.floor(N / 24), wd0 = new Date(d.start.slice(0, 10) + 'T12:00:00Z').getUTCDay(), total = 0, t;
     for (i = 0; i < N; i++) total += d.snowIn[i] || 0;
-    var hd = '<div class="chart-title"><h3>Total snow</h3><button type="button" class="src-l src-t" data-k="Snow-5">ECMWF</button></div><div class="stats"><div class="stat"><div class="num">' + Math.round(total) + '</div><div class="cap">Total snow (in)</div></div></div>'
+    var hd = '<div class="chart-title"><h3>Total snow</h3><button type="button" class="src-l src-t" data-k="Snow-5">ECMWF</button></div>'
       + '<div class="legend"><span><svg viewBox="0 0 10 10" aria-hidden="true"><circle class="d-ink" cx="5" cy="5" r="4.5"/></svg>Snow</span><span><svg viewBox="0 0 10 10" aria-hidden="true"><circle class="d-mix" cx="5" cy="5" r="4.5"/></svg>Mix</span><span><svg viewBox="0 0 10 10" aria-hidden="true"><circle class="d-grey" cx="5" cy="5" r="4.5"/></svg>Rain</span><span><svg viewBox="0 0 16 10" aria-hidden="true"><line class="tl-l" x1="0" y1="5" x2="16" y2="5"/></svg>Temp</span></div>'
       + '<div class="days" aria-hidden="true">', labs = '';
     for (i = 0; i < days; i++) hd += '<span class="d' + (i === 0 ? ' today-l' : '') + '" style="left:' + lp((i * 8 + 4) / nb) + '">' + DN[(wd0 + i) % 7] + '</span>';
@@ -810,7 +811,7 @@ a.rd:active { background: var(--well); }
     if (cur.length) segs.push(cur);
     var dd = segs.map(function (sg) { return 'M' + sg.map(function (p) { return f1(p[0]) + ',' + f1(ty(p[1])); }).join(' L'); }).join(' ');
     s += '<path class="ln-tl" d="' + dd + '"/></svg>';
-    el.innerHTML = hd + '<div class="plot">' + s + labs + '</div>';
+    el.innerHTML = hd + '<div class="plot">' + s + labs + '</div><div class="stats stats-b"><div class="stat"><div class="num">' + Math.round(total) + '</div><div class="cap">Total snow (in)</div></div></div>';
     return true;
   };
 })();
