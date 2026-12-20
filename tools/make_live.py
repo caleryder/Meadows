@@ -44,10 +44,6 @@ for old, i in (('Page', 'u-page'), ('Conditions', 'u-cond'), ('Forecast', 'u-fc'
 # split flap needs to re-run when live numbers arrive
 sub('window.__sfReplay = function () {', 'window.__sfRefresh = function () { if (on) { disable(); enable(); } };\n    window.__sfReplay = function () {')
 
-# Who's going: swap the prototype script (localStorage) for the live one (API)
-wg_i = html.index("<script>\n(function () {\n  var ROSTER")
-wg_j = html.index("</script>", wg_i) + len("</script>")
-html = html[:wg_i] + "<script>\n" + open('tools/wg.js').read() + "\n</script>" + html[wg_j:]
 # the sample data for the snow chart is only for the prototype
 html = re.sub(r'  /\*SAMPLE\*/.*?/\*END\*/\n', '', html, count=1, flags=re.S)
 # live script goes last
