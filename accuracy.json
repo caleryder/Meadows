@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-24T17:21:33.964Z",
+ "generatedAt": "2026-12-25T17:16:42.387Z",
  "windowDays": 30,
  "rule": {
   "tolerance": 0.3,
@@ -12,16 +12,10 @@
  "ecmwf": {
   "1": {
    "scoredDays": 22,
-   "accurateDays": 1,
-   "pct": 5,
-   "avgMissIn": 2.6,
+   "accurateDays": 2,
+   "pct": 9,
+   "avgMissIn": 2.7,
    "rows": [
-    {
-     "date": "2026-11-24",
-     "predicted": 0.4,
-     "measured": 1,
-     "accurate": false
-    },
     {
      "date": "2026-11-26",
      "predicted": 0,
@@ -147,21 +141,21 @@
      "predicted": 1,
      "measured": 0,
      "accurate": false
+    },
+    {
+     "date": "2026-12-24",
+     "predicted": 6.6,
+     "measured": 8,
+     "accurate": true
     }
    ]
   },
   "2": {
    "scoredDays": 23,
-   "accurateDays": 3,
-   "pct": 13,
+   "accurateDays": 4,
+   "pct": 17,
    "avgMissIn": 2.6,
    "rows": [
-    {
-     "date": "2026-11-24",
-     "predicted": 0.1,
-     "measured": 1,
-     "accurate": false
-    },
     {
      "date": "2026-11-26",
      "predicted": 0,
@@ -293,6 +287,12 @@
      "predicted": 6.2,
      "measured": 14,
      "accurate": false
+    },
+    {
+     "date": "2026-12-24",
+     "predicted": 7.1,
+     "measured": 8,
+     "accurate": true
     }
    ]
   },
@@ -300,14 +300,8 @@
    "scoredDays": 23,
    "accurateDays": 3,
    "pct": 13,
-   "avgMissIn": 2.6,
+   "avgMissIn": 2.7,
    "rows": [
-    {
-     "date": "2026-11-24",
-     "predicted": 1.1,
-     "measured": 1,
-     "accurate": true
-    },
     {
      "date": "2026-11-26",
      "predicted": 0,
@@ -439,16 +433,22 @@
      "predicted": 1.7,
      "measured": 0,
      "accurate": false
+    },
+    {
+     "date": "2026-12-24",
+     "predicted": 5.8,
+     "measured": 8,
+     "accurate": true
     }
    ]
   }
  },
  "ecmwfAverage": {
   "1": {
-   "scoredDays": 3,
-   "accurateDays": 0,
-   "pct": 0,
-   "avgMissIn": 3.8,
+   "scoredDays": 4,
+   "accurateDays": 1,
+   "pct": 25,
+   "avgMissIn": 3.3,
    "rows": [
     {
      "date": "2026-12-20",
@@ -467,14 +467,20 @@
      "predicted": 1.2,
      "measured": 0,
      "accurate": false
+    },
+    {
+     "date": "2026-12-24",
+     "predicted": 6.1,
+     "measured": 8,
+     "accurate": true
     }
    ]
   },
   "2": {
-   "scoredDays": 3,
-   "accurateDays": 0,
-   "pct": 0,
-   "avgMissIn": 3.5,
+   "scoredDays": 4,
+   "accurateDays": 1,
+   "pct": 25,
+   "avgMissIn": 3.2,
    "rows": [
     {
      "date": "2026-12-21",
@@ -493,30 +499,42 @@
      "predicted": 1,
      "measured": 0,
      "accurate": false
+    },
+    {
+     "date": "2026-12-24",
+     "predicted": 5.8,
+     "measured": 8,
+     "accurate": true
     }
    ]
   },
   "3": {
-   "scoredDays": 1,
-   "accurateDays": 0,
-   "pct": 0,
-   "avgMissIn": 1.6,
+   "scoredDays": 2,
+   "accurateDays": 1,
+   "pct": 50,
+   "avgMissIn": 0.8,
    "rows": [
     {
      "date": "2026-12-22",
      "predicted": 1.6,
      "measured": 0,
      "accurate": false
+    },
+    {
+     "date": "2026-12-24",
+     "predicted": 8,
+     "measured": 8,
+     "accurate": true
     }
    ]
   }
  },
  "noaa": {
   "1": {
-   "scoredDays": 3,
-   "accurateDays": 0,
-   "pct": 0,
-   "avgMissIn": 5.6,
+   "scoredDays": 4,
+   "accurateDays": 1,
+   "pct": 25,
+   "avgMissIn": 4.6,
    "rows": [
     {
      "date": "2026-12-20",
@@ -535,13 +553,19 @@
      "predicted": 2,
      "measured": 0,
      "accurate": false
+    },
+    {
+     "date": "2026-12-24",
+     "predicted": 6.5,
+     "measured": 8,
+     "accurate": true
     }
    ]
   },
   "2": {
-   "scoredDays": 3,
-   "accurateDays": 1,
-   "pct": 33,
+   "scoredDays": 4,
+   "accurateDays": 2,
+   "pct": 50,
    "avgMissIn": 1.1,
    "rows": [
     {
@@ -561,26 +585,37 @@
      "predicted": 1.2,
      "measured": 0,
      "accurate": false
+    },
+    {
+     "date": "2026-12-24",
+     "predicted": 9.3,
+     "measured": 8,
+     "accurate": true
     }
    ]
   },
   "3": {
-   "scoredDays": 1,
+   "scoredDays": 2,
    "accurateDays": 0,
    "pct": 0,
-   "avgMissIn": 2.4,
+   "avgMissIn": 3.5,
    "rows": [
     {
      "date": "2026-12-22",
      "predicted": 2.4,
      "measured": 0,
      "accurate": false
+    },
+    {
+     "date": "2026-12-24",
+     "predicted": 12.6,
+     "measured": 8,
+     "accurate": false
     }
    ]
   }
  },
  "observed": {
-  "2026-11-24": 1,
   "2026-11-25": 0,
   "2026-11-26": 1,
   "2026-11-27": 2,
@@ -609,10 +644,10 @@
   "2026-12-20": 9,
   "2026-12-21": 14,
   "2026-12-22": 0,
-  "2026-12-23": 0
+  "2026-12-23": 0,
+  "2026-12-24": 8
  },
  "observedWaterIn": {
-  "2026-11-24": 0,
   "2026-11-25": 0.1,
   "2026-11-26": 0.3,
   "2026-11-27": 0,
@@ -641,88 +676,89 @@
   "2026-12-20": 1.5,
   "2026-12-21": 2,
   "2026-12-22": 0.5,
-  "2026-12-23": 0.1
+  "2026-12-23": 0.1,
+  "2026-12-24": 0.8
  },
  "more": {
   "ecmwf": {
    "1": {
     "blocks3": {
-     "scored": 10,
-     "within30": 2,
-     "predictedIn": 70.1,
-     "measuredIn": 98
+     "scored": 9,
+     "within30": 4,
+     "predictedIn": 75.9,
+     "measuredIn": 104
     },
     "totals": {
      "days": 30,
-     "predictedIn": 70.1,
-     "measuredIn": 98
+     "predictedIn": 76.3,
+     "measuredIn": 105
     },
     "withinFactor2": {
      "scored": 22,
-     "hit": 8
+     "hit": 9
     },
     "calledSnow": {
-     "forecastAtLeast2": 8,
-     "measuredAtLeast1": 8
+     "forecastAtLeast2": 9,
+     "measuredAtLeast1": 9
     },
     "bigDays": {
-     "measuredAtLeast3": 12,
-     "forecastAtLeast2": 7,
-     "forecastAtLeast3": 8,
+     "measuredAtLeast3": 13,
+     "forecastAtLeast2": 8,
+     "forecastAtLeast3": 9,
      "ofThoseMeasuredUnder1": 0
     }
    },
    "2": {
     "blocks3": {
-     "scored": 10,
-     "within30": 3,
-     "predictedIn": 66.8,
-     "measuredIn": 98
+     "scored": 9,
+     "within30": 4,
+     "predictedIn": 72.3,
+     "measuredIn": 104
     },
     "totals": {
      "days": 30,
-     "predictedIn": 66.8,
-     "measuredIn": 98
+     "predictedIn": 73.8,
+     "measuredIn": 105
     },
     "withinFactor2": {
      "scored": 23,
-     "hit": 4
+     "hit": 5
     },
     "calledSnow": {
-     "forecastAtLeast2": 10,
-     "measuredAtLeast1": 10
+     "forecastAtLeast2": 11,
+     "measuredAtLeast1": 11
     },
     "bigDays": {
-     "measuredAtLeast3": 12,
-     "forecastAtLeast2": 8,
-     "forecastAtLeast3": 8,
+     "measuredAtLeast3": 13,
+     "forecastAtLeast2": 9,
+     "forecastAtLeast3": 9,
      "ofThoseMeasuredUnder1": 0
     }
    },
    "3": {
     "blocks3": {
-     "scored": 10,
-     "within30": 0,
-     "predictedIn": 53.6,
-     "measuredIn": 98
+     "scored": 9,
+     "within30": 3,
+     "predictedIn": 58.1,
+     "measuredIn": 104
     },
     "totals": {
      "days": 30,
-     "predictedIn": 53.6,
-     "measuredIn": 98
+     "predictedIn": 58.3,
+     "measuredIn": 105
     },
     "withinFactor2": {
      "scored": 23,
      "hit": 9
     },
     "calledSnow": {
-     "forecastAtLeast2": 8,
-     "measuredAtLeast1": 8
+     "forecastAtLeast2": 9,
+     "measuredAtLeast1": 9
     },
     "bigDays": {
-     "measuredAtLeast3": 12,
-     "forecastAtLeast2": 7,
-     "forecastAtLeast3": 7,
+     "measuredAtLeast3": 13,
+     "forecastAtLeast2": 8,
+     "forecastAtLeast3": 8,
      "ofThoseMeasuredUnder1": 0
     }
    }
@@ -731,17 +767,127 @@
    "1": {
     "blocks3": {
      "scored": 1,
-     "within30": 0,
-     "predictedIn": 9.2,
-     "measuredIn": 14
+     "within30": 1,
+     "predictedIn": 7.8,
+     "measuredIn": 8
+    },
+    "totals": {
+     "days": 5,
+     "predictedIn": 28,
+     "measuredIn": 31
+    },
+    "withinFactor2": {
+     "scored": 4,
+     "hit": 3
+    },
+    "calledSnow": {
+     "forecastAtLeast2": 3,
+     "measuredAtLeast1": 3
+    },
+    "bigDays": {
+     "measuredAtLeast3": 3,
+     "forecastAtLeast2": 3,
+     "forecastAtLeast3": 3,
+     "ofThoseMeasuredUnder1": 0
+    }
+   },
+   "2": {
+    "blocks3": {
+     "scored": 1,
+     "within30": 1,
+     "predictedIn": 8.4,
+     "measuredIn": 8
     },
     "totals": {
      "days": 4,
-     "predictedIn": 21.9,
-     "measuredIn": 23
+     "predictedIn": 14.4,
+     "measuredIn": 22
     },
     "withinFactor2": {
-     "scored": 3,
+     "scored": 4,
+     "hit": 1
+    },
+    "calledSnow": {
+     "forecastAtLeast2": 2,
+     "measuredAtLeast1": 2
+    },
+    "bigDays": {
+     "measuredAtLeast3": 2,
+     "forecastAtLeast2": 2,
+     "forecastAtLeast3": 2,
+     "ofThoseMeasuredUnder1": 0
+    }
+   },
+   "3": {
+    "blocks3": {
+     "scored": 1,
+     "within30": 1,
+     "predictedIn": 9.9,
+     "measuredIn": 8
+    },
+    "totals": {
+     "days": 3,
+     "predictedIn": 9.9,
+     "measuredIn": 8
+    },
+    "withinFactor2": {
+     "scored": 2,
+     "hit": 1
+    },
+    "calledSnow": {
+     "forecastAtLeast2": 1,
+     "measuredAtLeast1": 1
+    },
+    "bigDays": {
+     "measuredAtLeast3": 1,
+     "forecastAtLeast2": 1,
+     "forecastAtLeast3": 1,
+     "ofThoseMeasuredUnder1": 0
+    }
+   }
+  },
+  "noaa": {
+   "1": {
+    "blocks3": {
+     "scored": 1,
+     "within30": 1,
+     "predictedIn": 9.2,
+     "measuredIn": 8
+    },
+    "totals": {
+     "days": 5,
+     "predictedIn": 46.9,
+     "measuredIn": 31
+    },
+    "withinFactor2": {
+     "scored": 4,
+     "hit": 2
+    },
+    "calledSnow": {
+     "forecastAtLeast2": 4,
+     "measuredAtLeast1": 3
+    },
+    "bigDays": {
+     "measuredAtLeast3": 3,
+     "forecastAtLeast2": 3,
+     "forecastAtLeast3": 3,
+     "ofThoseMeasuredUnder1": 0
+    }
+   },
+   "2": {
+    "blocks3": {
+     "scored": 1,
+     "within30": 0,
+     "predictedIn": 11.7,
+     "measuredIn": 8
+    },
+    "totals": {
+     "days": 4,
+     "predictedIn": 26.5,
+     "measuredIn": 22
+    },
+    "withinFactor2": {
+     "scored": 4,
      "hit": 2
     },
     "calledSnow": {
@@ -755,140 +901,30 @@
      "ofThoseMeasuredUnder1": 0
     }
    },
-   "2": {
+   "3": {
     "blocks3": {
      "scored": 1,
      "within30": 0,
-     "predictedIn": 8.6,
-     "measuredIn": 14
+     "predictedIn": 15.4,
+     "measuredIn": 8
     },
     "totals": {
      "days": 3,
-     "predictedIn": 8.6,
-     "measuredIn": 14
+     "predictedIn": 15.4,
+     "measuredIn": 8
     },
     "withinFactor2": {
-     "scored": 3,
-     "hit": 0
-    },
-    "calledSnow": {
-     "forecastAtLeast2": 1,
-     "measuredAtLeast1": 1
-    },
-    "bigDays": {
-     "measuredAtLeast3": 1,
-     "forecastAtLeast2": 1,
-     "forecastAtLeast3": 1,
-     "ofThoseMeasuredUnder1": 0
-    }
-   },
-   "3": {
-    "blocks3": {
-     "scored": 0,
-     "within30": 0,
-     "predictedIn": 0,
-     "measuredIn": 0
-    },
-    "totals": {
-     "days": 2,
-     "predictedIn": 1.9,
-     "measuredIn": 0
-    },
-    "withinFactor2": {
-     "scored": 1,
-     "hit": 0
-    },
-    "calledSnow": {
-     "forecastAtLeast2": 0,
-     "measuredAtLeast1": 0
-    },
-    "bigDays": {
-     "measuredAtLeast3": 0,
-     "forecastAtLeast2": 0,
-     "forecastAtLeast3": 0,
-     "ofThoseMeasuredUnder1": 0
-    }
-   }
-  },
-  "noaa": {
-   "1": {
-    "blocks3": {
-     "scored": 1,
-     "within30": 0,
-     "predictedIn": 21.9,
-     "measuredIn": 14
-    },
-    "totals": {
-     "days": 4,
-     "predictedIn": 40.4,
-     "measuredIn": 23
-    },
-    "withinFactor2": {
-     "scored": 3,
+     "scored": 2,
      "hit": 1
     },
     "calledSnow": {
-     "forecastAtLeast2": 3,
-     "measuredAtLeast1": 2
-    },
-    "bigDays": {
-     "measuredAtLeast3": 2,
      "forecastAtLeast2": 2,
-     "forecastAtLeast3": 2,
-     "ofThoseMeasuredUnder1": 0
-    }
-   },
-   "2": {
-    "blocks3": {
-     "scored": 1,
-     "within30": 1,
-     "predictedIn": 17.2,
-     "measuredIn": 14
-    },
-    "totals": {
-     "days": 3,
-     "predictedIn": 17.2,
-     "measuredIn": 14
-    },
-    "withinFactor2": {
-     "scored": 3,
-     "hit": 1
-    },
-    "calledSnow": {
-     "forecastAtLeast2": 1,
      "measuredAtLeast1": 1
     },
     "bigDays": {
      "measuredAtLeast3": 1,
      "forecastAtLeast2": 1,
      "forecastAtLeast3": 1,
-     "ofThoseMeasuredUnder1": 0
-    }
-   },
-   "3": {
-    "blocks3": {
-     "scored": 0,
-     "within30": 0,
-     "predictedIn": 0,
-     "measuredIn": 0
-    },
-    "totals": {
-     "days": 2,
-     "predictedIn": 2.8,
-     "measuredIn": 0
-    },
-    "withinFactor2": {
-     "scored": 1,
-     "hit": 0
-    },
-    "calledSnow": {
-     "forecastAtLeast2": 1,
-     "measuredAtLeast1": 0
-    },
-    "bigDays": {
-     "measuredAtLeast3": 0,
-     "forecastAtLeast2": 0,
-     "forecastAtLeast3": 0,
      "ofThoseMeasuredUnder1": 0
     }
    }
@@ -897,7 +933,6 @@
  "predicted": {
   "ecmwf": {
    "1": {
-    "2026-11-24": 0.4,
     "2026-11-25": 0,
     "2026-11-26": 0,
     "2026-11-27": 1.2,
@@ -926,10 +961,10 @@
     "2026-12-20": 11.8,
     "2026-12-21": 7,
     "2026-12-22": 0.2,
-    "2026-12-23": 1
+    "2026-12-23": 1,
+    "2026-12-24": 6.6
    },
    "2": {
-    "2026-11-24": 0.1,
     "2026-11-25": 0,
     "2026-11-26": 0,
     "2026-11-27": 0.4,
@@ -958,10 +993,10 @@
     "2026-12-20": 10,
     "2026-12-21": 6.2,
     "2026-12-22": 0.5,
-    "2026-12-23": 0.8
+    "2026-12-23": 0.8,
+    "2026-12-24": 7.1
    },
    "3": {
-    "2026-11-24": 1.1,
     "2026-11-25": 0,
     "2026-11-26": 0,
     "2026-11-27": 0.1,
@@ -990,7 +1025,8 @@
     "2026-12-20": 7,
     "2026-12-21": 7.4,
     "2026-12-22": 1.7,
-    "2026-12-23": 0.3
+    "2026-12-23": 0.3,
+    "2026-12-24": 5.8
    }
   },
   "ecmwfAverage": {
@@ -998,16 +1034,19 @@
     "2026-12-20": 12.7,
     "2026-12-21": 7.5,
     "2026-12-22": 1.2,
-    "2026-12-23": 0.5
+    "2026-12-23": 0.5,
+    "2026-12-24": 6.1
    },
    "2": {
     "2026-12-21": 6,
     "2026-12-22": 1.6,
-    "2026-12-23": 1
+    "2026-12-23": 1,
+    "2026-12-24": 5.8
    },
    "3": {
     "2026-12-22": 1.6,
-    "2026-12-23": 0.3
+    "2026-12-23": 0.3,
+    "2026-12-24": 8
    }
   },
   "noaa": {
@@ -1015,16 +1054,19 @@
     "2026-12-20": 18.5,
     "2026-12-21": 19.2,
     "2026-12-22": 0.7,
-    "2026-12-23": 2
+    "2026-12-23": 2,
+    "2026-12-24": 6.5
    },
    "2": {
     "2026-12-21": 14.8,
     "2026-12-22": 1.2,
-    "2026-12-23": 1.2
+    "2026-12-23": 1.2,
+    "2026-12-24": 9.3
    },
    "3": {
     "2026-12-22": 2.4,
-    "2026-12-23": 0.4
+    "2026-12-23": 0.4,
+    "2026-12-24": 12.6
    }
   }
  }
