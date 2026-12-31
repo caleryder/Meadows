@@ -15,7 +15,7 @@ module.exports = async (req, res) => {
     const station = (async () => {
       for (const st of rs.stations) {
         try {
-          const j = await get(`${AWDB}/data?stationTriplets=${encodeURIComponent(st)}&elements=SNWD,WTEQ,TOBS&duration=HOURLY&beginDate=${day(now - 36 * 3600e3)}&endDate=${day(now)}`);
+          const j = await get(`${AWDB}/data?stationTriplets=${encodeURIComponent(st)}&elements=SNWD,WTEQ,TOBS&duration=HOURLY&beginDate=${day(now - 36 * 3600e3)}&endDate=${day(now + 24 * 3600e3)}`);
           if (Array.isArray(j) && j[0]) return { j, st };
         } catch (e) { errs.push(st + ': ' + (e.message || e)); }
       }
