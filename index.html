@@ -443,19 +443,11 @@ a.rd:active { background: var(--well); }
 </div>
 <div class="menu pg" id="about" role="dialog" aria-modal="true" aria-label="Base area details" hidden>
 <div class="menu-inner">
-<div class="menu-head"><button class="menu-btn" id="about-back" type="button" aria-label="Back" style="margin:-10px 0 0 -10px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><span class="pill">Placeholder</span></div>
+<div class="menu-head"><button class="menu-btn" id="about-back" type="button" aria-label="Back" style="margin:-10px 0 0 -10px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
 <h1 class="pg-t">Base area</h1>
-<svg class="map" viewBox="0 0 350 240" role="img" aria-label="Placeholder map showing the base area, route and stations">
-<g fill="none" stroke="currentColor" stroke-width="1" opacity="0.28"><ellipse cx="190" cy="120" rx="150" ry="95"/><ellipse cx="190" cy="120" rx="112" ry="70"/><ellipse cx="190" cy="120" rx="74" ry="46"/><ellipse cx="190" cy="120" rx="36" ry="22"/></g>
-<path d="M10 214 C70 206 110 176 150 160 S 210 134 238 122" fill="none" stroke="currentColor" stroke-width="1.5"/>
-<circle cx="238" cy="122" r="46" fill="var(--acc-tint, rgba(194,65,12,0.12))" stroke="var(--acc-ink, #c2410c)" stroke-width="1" stroke-dasharray="4 3"/>
-<g fill="currentColor"><circle cx="238" cy="122" r="4" fill="var(--acc-ink, #c2410c)"/><circle cx="262" cy="96" r="3"/><circle cx="214" cy="146" r="3"/><circle cx="292" cy="58" r="3"/></g>
-<g font-size="11" fill="currentColor"><text x="12" y="204">Hwy 35</text><text x="246" y="140">Base area</text><text x="270" y="92">Snow stake</text><text x="150" y="164">SNOTEL</text><text x="284" y="52" text-anchor="end">Top of Blue</text></g>
-</svg>
-<p class="sub" style="margin:0">Placeholder map. Final map will show the exact boundary.</p>
 <section><div class="sh"><h2>Specifications</h2></div><div class="sp"><span>Reference point</span><span>Base lodge, 45.33° N, 121.67° W</span></div><div class="sp"><span>Elevation</span><span>5,380 ft</span></div><div class="sp"><span>Area radius</span><span>0.5 mi around the reference point</span></div><div class="sp"><span>Forecast source</span><span>NOAA National Weather Service, 2.5 km grid cell</span></div><div class="sp"><span>Observations</span><span>SNOTEL station at 5,380 ft</span></div><div class="sp"><span>Refresh</span><span>Forecast hourly, observed hourly</span></div></section>
 <section><div class="sh"><h2>How it is calculated</h2></div>
-<ol class="steps"><li>Pick one reference point at the base lodge and fix its elevation.</li><li>Pull the NOAA forecast for the grid cell that contains that point, then adjust for the elevation difference.</li><li>Compare against the nearest SNOTEL readings to show forecast against observed.</li></ol></section>
+<ol class="steps"><li>One reference point at the base lodge, with a fixed elevation of 5,380 ft.</li><li>The NOAA forecast for the grid cell that contains that point, adjusted for the elevation difference.</li><li>Compared against the nearest SNOTEL readings to show forecast against observed.</li></ol></section>
 </div>
 </div>
 <div class="pop" id="upd-pop" role="dialog" aria-modal="true" aria-label="Update details" hidden>
