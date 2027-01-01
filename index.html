@@ -294,6 +294,7 @@ a.rd:active { background: var(--well); }
 .pg .sp span:last-child { font-size: 17px; font-weight: var(--wn); color: var(--ink); text-align: left; }
 .sp span:first-child { color: var(--ink-2); white-space: nowrap; }
 .sp span:last-child { text-align: right; }
+.pg-p { margin: 0; font-size: 15px; line-height: 1.5; }
 .steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; }
 .lk-btn { width: 100%; background: transparent; border-left: 0; border-right: 0; border-bottom: 0; font: inherit; text-align: left; cursor: pointer; }
 .upd-big { font-size: 56px; font-weight: var(--wn); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin: 4px 0 4px; }
@@ -452,7 +453,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
 <h1 class="pg-t">Base area</h1>
 <section><div class="sh"><h2>Specifications</h2></div><div class="sp"><span>Reference point</span><span>Base lodge, 45.33° N, 121.67° W</span></div><div class="sp"><span>Elevation</span><span>5,380 ft</span></div><div class="sp"><span>Area radius</span><span>0.5 mi around the reference point</span></div><div class="sp"><span>Forecast source</span><span>NOAA, 2.5 km grid cell</span></div><div class="sp"><span>Observations</span><span>SNOTEL station at 5,380 ft</span></div><div class="sp"><span>Refresh</span><span>Forecast hourly, observed hourly</span></div></section>
 <section><div class="sh"><h2>How it is calculated</h2></div>
-<ol class="steps"><li>The NOAA forecast for the grid cell that contains the reference point, adjusted for the elevation difference.</li><li>Compared against the nearest SNOTEL readings to show forecast against observed.</li></ol></section>
+<p class="pg-p">We take the NOAA forecast for the reference point, adjust it for elevation, and compare it with the nearest SNOTEL readings.</p></section>
 </div>
 </div>
 <div class="menu pg" id="about2" role="dialog" aria-modal="true" aria-label="Station details" hidden>
@@ -461,7 +462,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
 <h1 class="pg-t">Stations</h1>
 <section><div class="sh"><h2>Specifications</h2></div><div class="sp"><span>Timberline</span><span>Mt Hood Test Site, 5,380 ft</span></div><div class="sp"><span>Bachelor</span><span>Three Creeks Meadow, 5,680 ft</span></div><div class="sp"><span>Hoodoo</span><span>Hogg Pass, 4,790 ft</span></div><div class="sp"><span>Baker</span><span>Wells Creek, 4,040 ft</span></div></section>
 <section><div class="sh"><h2>How it is calculated</h2></div>
-<ol class="steps"><li>One SNOTEL station per resort provides temperature, new snow and base, at the elevation shown.</li><li>New snow is the 24-hour gain in measured snow depth, which can read a little low.</li><li>Bachelor's base is hidden, because its station sits about 1,800 ft below the upper mountain.</li><li>Wind and the summary come from the NOAA forecast at the resort's coordinates.</li></ol></section>
+<p class="pg-p">Temperature, new snow and base come from one SNOTEL station per resort. Wind and the summary come from the NOAA forecast. Bachelor's base is hidden because its station sits far below the upper mountain.</p></section>
 </div>
 </div>
 <div class="pop" id="upd-pop" role="dialog" aria-modal="true" aria-label="Update details" hidden>
