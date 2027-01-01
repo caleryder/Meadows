@@ -356,7 +356,7 @@ a.rd:active { background: var(--well); }
 
 .fdd { position: relative; }
 .fsel { text-align: left; cursor: pointer; }
-.flist { margin-top: 8px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--panel); }
+.flist { margin-top: 8px; border: 0; border-radius: 18px; overflow: hidden; background: var(--panel); }
 .flist[hidden] { display: none; }
 .fo { font: inherit; display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; text-align: left; }
 .fo:last-child { border-bottom: 0; }
@@ -393,8 +393,10 @@ a.rd:active { background: var(--well); }
 .rsw { position: relative; }
 .rsel { font: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: transparent; border: 0; padding: 0; margin: 0; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
 .rsel svg { width: 16px; height: 16px; flex: none; }
-.rlist { position: absolute; z-index: 15; left: 0; top: calc(100% + 12px); width: min(340px, calc(100vw - 44px)); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--panel); color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 400; box-shadow: 0 12px 32px rgba(0,0,0,.18); }
+.rlist { position: absolute; z-index: 15; left: 0; top: calc(100% + 12px); width: min(340px, calc(100vw - 44px)); border: 0; border-radius: 18px; overflow: hidden; background: var(--panel); color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 400; box-shadow: 0 12px 32px rgba(0,0,0,.18); }
 .rlist[hidden] { display: none; }
+.rscrim { position: fixed; inset: 0; z-index: 14; background: rgba(0,0,0,0.22); }
+.rscrim[hidden] { display: none; }
 .ro { font: inherit; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; text-align: left; }
 .ro:last-child { border-bottom: 0; }
 .ro-x { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
@@ -590,6 +592,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
 <div class="end"><p class="foot">Webcams: Meadows. Not for safety or avalanche decisions.</p>
 <p class="views" id="views">Views: 128</p></div>
 </main>
+<div class="rscrim" id="rscrim" hidden></div>
 <script>
 (function () {
   var root = document.documentElement;
@@ -1096,7 +1099,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
       rlist.appendChild(b);
     });
   }
-  function setOpen(o) { rlist.hidden = !o; rsel.setAttribute('aria-expanded', String(o)); }
+  function setOpen(o) { $('rscrim').hidden = !o; rlist.hidden = !o; rsel.setAttribute('aria-expanded', String(o)); }
   function drawAlt() {
     var r = data[cur]; if (cur === 'meadows') return;
     var o = r && r.observed || {};
