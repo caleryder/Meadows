@@ -465,7 +465,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
 <div class="menu-inner">
 <div class="menu-head"><button class="menu-btn" id="about2-back" type="button" aria-label="Back" style="margin:-10px 0 0 -10px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
 <h1 class="pg-t">Station details</h1>
-<section><div class="sh"><h2>Specifications</h2></div><div class="sp"><span>Timberline</span><span>Mt Hood Test Site, 5,380 ft</span></div><div class="sp"><span>Bachelor</span><span>Three Creeks Meadow, 5,680 ft</span></div><div class="sp"><span>Hoodoo</span><span>Hogg Pass, 4,790 ft</span></div><div class="sp"><span>Baker</span><span>Wells Creek, 4,040 ft</span></div></section>
+<section><div class="sh"><h2>Specifications</h2></div><div class="sp"><span>Timberline</span><span>Mt Hood Test Site, 5,380 ft</span></div><div class="sp"><span>Ski Bowl</span><span>Mud Ridge, 4,070 ft</span></div><div class="sp"><span>Bachelor</span><span>Three Creeks Meadow, 5,680 ft</span></div><div class="sp"><span>Hoodoo</span><span>Hogg Pass, 4,790 ft</span></div><div class="sp"><span>Baker</span><span>Wells Creek, 4,040 ft</span></div></section>
 <section><div class="sh"><h2>How it is calculated</h2></div>
 <p class="pg-p">Temperature, new snow and base come from one SNOTEL station per resort. Wind and the summary come from the NOAA forecast. Bachelor's base is hidden because its station sits far below the upper mountain.</p></section>
 </div>
@@ -1067,9 +1067,9 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
   var $ = function (id) { return document.getElementById(id); };
   var main = document.querySelector('main'), rsel = $('rsel'), rname = $('rname'), rlist = $('rlist');
   var foot = document.querySelector('.foot'), footAll = foot ? foot.textContent : '';
-  var order = ['meadows', 'timberline', 'bachelor', 'hoodoo', 'baker'];
-  var names = { meadows: 'Meadows', timberline: 'Timberline', bachelor: 'Bachelor', hoodoo: 'Hoodoo', baker: 'Baker' };
-  var elev = { meadows: '5,380', timberline: '5,380', bachelor: '5,680', hoodoo: '4,790', baker: '4,040' }; // elevation of the station each reading comes from
+  var order = ['meadows', 'timberline', 'skibowl', 'bachelor', 'hoodoo', 'baker'];
+  var names = { meadows: 'Meadows', timberline: 'Timberline', skibowl: 'Ski Bowl', bachelor: 'Bachelor', hoodoo: 'Hoodoo', baker: 'Baker' };
+  var elev = { meadows: '5,380', timberline: '5,380', skibowl: '4,070', bachelor: '5,680', hoodoo: '4,790', baker: '4,040' }; // elevation of the station each reading comes from
   var data = {}, cur = 'meadows', fetchedAt = null, photos = { bachelor: 'img/bachelor.jpg', timberline: 'img/timberline.jpg' }, photoX = { timberline: '88%' };
   var fmt = function (n) { return String(Math.round(n * 10) / 10).replace(/\.0$/, ''); };
   function wind(m) { return m == null ? null : m < 5 ? 'calm' : m < 15 ? 'light wind' : m < 25 ? 'breezy' : 'windy'; }
