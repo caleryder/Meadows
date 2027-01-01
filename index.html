@@ -466,7 +466,7 @@ main.alt-on > section:not(#alt), main.alt-on > .foot ~ section:not(#alt), main.a
 
 <div class="hero" id="hero">
 <header class="top">
-<div class="rsw"><h1><button type="button" class="rsel" id="rsel" aria-haspopup="listbox" aria-expanded="false"><span id="rname">Mt Hood Meadows</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button></h1>
+<div class="rsw"><h1><button type="button" class="rsel" id="rsel" aria-haspopup="listbox" aria-expanded="false"><span id="rname">Meadows</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button></h1>
 <div class="rlist" id="rlist" role="listbox" hidden></div></div>
 </header>
 
@@ -548,7 +548,7 @@ main.alt-on > section:not(#alt), main.alt-on > .foot ~ section:not(#alt), main.a
 <section aria-labelledby="h-more">
 <div class="sh"><h2 id="h-more">Links</h2></div>
 <nav class="links">
-<a class="lk" href="https://www.skihood.com" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n">Mt. Hood Meadows</span><span class="lk-d">Lift status, tickets, trail map</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
+<a class="lk" href="https://www.skihood.com" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n">Meadows</span><span class="lk-d">Lift status, tickets, trail map</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
 <a class="lk" href="https://www.skihood.com/blog" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n">Meadows blog</span><span class="lk-d">News and updates from the resort</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
 <a class="lk" href="https://nwac.us" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n">Avalanche forecast</span><span class="lk-d">NWAC mountain weather and avalanche</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
 <a class="lk" href="https://forecast.weather.gov/zipcity.php?inputstring=97028" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n">NOAA forecast</span><span class="lk-d">Point forecast for the base area</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
@@ -1025,7 +1025,7 @@ main.alt-on > section:not(#alt), main.alt-on > .foot ~ section:not(#alt), main.a
   var main = document.querySelector('main'), rsel = $('rsel'), rname = $('rname'), rlist = $('rlist');
   var foot = document.querySelector('.foot'), footAll = foot ? foot.textContent : '';
   var order = ['meadows', 'timberline', 'bachelor', 'hoodoo', 'baker'];
-  var names = { meadows: 'Mt Hood Meadows', timberline: 'Timberline', bachelor: 'Mt Bachelor', hoodoo: 'Hoodoo', baker: 'Mt Baker' };
+  var names = { meadows: 'Meadows', timberline: 'Timberline', bachelor: 'Bachelor', hoodoo: 'Hoodoo', baker: 'Baker' };
   var elev = { meadows: '5,380', timberline: '6,000', bachelor: '6,300', hoodoo: '4,668', baker: '3,500' };
   var data = {}, cur = 'meadows';
   var fmt = function (n) { return String(Math.round(n * 10) / 10).replace(/\.0$/, ''); };
