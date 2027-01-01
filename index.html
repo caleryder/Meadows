@@ -1038,8 +1038,9 @@ main.alt-on > section:not(#alt), main.alt-on > .foot ~ section:not(#alt), main.a
   function drawList() {
     rlist.innerHTML = '';
     order.forEach(function (id) {
+      if (id === cur) return;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'ro'; b.setAttribute('role', 'option'); b.dataset.id = id;
-      b.setAttribute('aria-selected', String(id === cur));
+      b.setAttribute('aria-selected', 'false');
       var n = document.createElement('span'); n.className = 'ro-n'; n.textContent = names[id]; b.appendChild(n);
       var l = data[id] ? line(data[id]) : '';
       if (l) { var d = document.createElement('span'); d.className = 'ro-l'; d.textContent = l; b.appendChild(d); }
