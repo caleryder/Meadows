@@ -489,8 +489,8 @@ main.alt-on > section:not(#alt), main.alt-on > .foot ~ section:not(#alt), main.a
 <div class="now-temp" id="alt-temp">&nbsp;</div>
 <div class="facts">
 <div><div class="k">New snow, 24 hr</div><div class="v" id="alt-new">&nbsp;</div></div>
-<div><div class="k" id="alt-bk">Base</div><div class="v" id="alt-base">&nbsp;</div></div>
 <div><div class="k">Wind</div><div class="v" id="alt-wind">&nbsp;</div></div>
+<div><div class="k" id="alt-bk">Base</div><div class="v" id="alt-base">&nbsp;</div></div>
 </div>
 <nav class="links" style="margin-top:40px"><a class="lk" id="alt-site" href="#" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n"></span><span class="lk-d">Lift status, tickets, trail map</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a></nav>
 </section>
@@ -1030,9 +1030,9 @@ main.alt-on > section:not(#alt), main.alt-on > .foot ~ section:not(#alt), main.a
   function line(r) {
     var o = r.observed || {}, f = r.forecast || {}, p = [], t = tempOf(r), w = wind(f.windMph);
     if (o.snow24 != null) p.push(fmt(o.snow24) + ' in new in 24 hr');
-    if (r.showBase && o.depth != null) p.push(Math.round(o.depth) + ' in base');
     if (t != null) p.push(Math.round(t) + '\u00b0F');
     if (w) p.push(w);
+    if (r.showBase && o.depth != null) p.push(Math.round(o.depth) + ' in base');
     return p.join(', ');
   }
   function drawList() {
