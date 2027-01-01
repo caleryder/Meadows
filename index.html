@@ -490,6 +490,7 @@ main.alt-on > section:not(#alt), main.alt-on > .foot ~ section:not(#alt), main.a
 
 <section id="alt" aria-labelledby="alt-h">
 <div class="sh"><h2 id="alt-h">Now</h2><span class="src-l plain" id="alt-upd"></span></div>
+<p class="lead" id="alt-sum"></p>
 <div class="now-temp" id="alt-temp">&nbsp;</div>
 <div class="facts">
 <div><div class="k">New snow, 24 hr</div><div class="v" id="alt-new">&nbsp;</div></div>
@@ -1062,6 +1063,7 @@ main.alt-on > section:not(#alt), main.alt-on > .foot ~ section:not(#alt), main.a
   function drawAlt() {
     var r = data[cur]; if (cur === 'meadows') return;
     var o = r && r.observed || {};
+    $('alt-sum').textContent = r && r.summary ? r.summary : '';
     $('alt-temp').textContent = r && tempOf(r) != null ? Math.round(tempOf(r)) + '\u00b0F' : '\u00a0';
     $('alt-new').textContent = o.snow24 != null ? fmt(o.snow24) + ' in' : '\u00a0';
     var hasBase = !r || r.showBase; $('alt-bk').parentNode.style.visibility = hasBase ? '' : 'hidden';
