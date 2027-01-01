@@ -1070,7 +1070,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
   var order = ['meadows', 'timberline', 'bachelor', 'hoodoo', 'baker'];
   var names = { meadows: 'Meadows', timberline: 'Timberline', bachelor: 'Bachelor', hoodoo: 'Hoodoo', baker: 'Baker' };
   var elev = { meadows: '5,380', timberline: '5,380', bachelor: '5,680', hoodoo: '4,790', baker: '4,040' }; // elevation of the station each reading comes from
-  var data = {}, cur = 'meadows', fetchedAt = null, photos = { bachelor: 'img/bachelor.jpg' };
+  var data = {}, cur = 'meadows', fetchedAt = null, photos = { bachelor: 'img/bachelor.jpg', timberline: 'img/timberline.jpg' }, photoX = { timberline: '88%' };
   var fmt = function (n) { return String(Math.round(n * 10) / 10).replace(/\.0$/, ''); };
   function wind(m) { return m == null ? null : m < 5 ? 'calm' : m < 15 ? 'light wind' : m < 25 ? 'breezy' : 'windy'; }
   function tempOf(r) { var o = r.observed || {}, f = r.forecast || {}; return o.tempF != null ? o.tempF : f.tempF; }
@@ -1123,7 +1123,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
   function apply() {
     var id = (location.hash || '').slice(1); cur = names[id] ? id : 'meadows';
     rname.textContent = names[cur]; main.classList.toggle('alt-on', cur !== 'meadows');
-    main.classList.toggle('alt-img', !!photos[cur]); if (photos[cur]) document.documentElement.style.setProperty('--bgimg-alt', 'url("' + photos[cur] + '")');
+    main.classList.toggle('alt-img', !!photos[cur]); main.style.setProperty('--bgx', photoX[cur] || '50%'); if (photos[cur]) document.documentElement.style.setProperty('--bgimg-alt', 'url("' + photos[cur] + '")');
     if (foot) foot.textContent = cur === 'meadows' ? footAll : 'Not for safety or avalanche decisions.';
     $('u-cams').style.display = cur === 'meadows' ? '' : 'none';
     drawAlt(); drawList(); setOpen(false); window.scrollTo(0, 0);
