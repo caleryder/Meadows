@@ -1027,7 +1027,7 @@ main.alt-on > section:not(#alt), main.alt-on > .foot ~ section:not(#alt), main.a
   var foot = document.querySelector('.foot'), footAll = foot ? foot.textContent : '';
   var order = ['meadows', 'timberline', 'bachelor', 'hoodoo', 'baker'];
   var names = { meadows: 'Meadows', timberline: 'Timberline', bachelor: 'Bachelor', hoodoo: 'Hoodoo', baker: 'Baker' };
-  var elev = { meadows: '5,380', timberline: '6,000', bachelor: '6,300', hoodoo: '4,668', baker: '3,500' };
+  var elev = { meadows: '5,380', timberline: '5,380', bachelor: '5,680', hoodoo: '4,790', baker: '4,040' }; // elevation of the station each reading comes from
   var data = {}, cur = 'meadows';
   var fmt = function (n) { return String(Math.round(n * 10) / 10).replace(/\.0$/, ''); };
   function wind(m) { return m == null ? null : m < 5 ? 'calm' : m < 15 ? 'light wind' : m < 25 ? 'breezy' : 'windy'; }
