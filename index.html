@@ -403,9 +403,8 @@ a.rd:active { background: var(--well); }
 main.alt-on .hero.imgsec { background: none !important; }
 #alt { display: none; flex-direction: column; }
 #alt-s { display: none; }
-main.alt-on #alt, main.alt-on #alt-s { display: block; }
-main.alt-on #alt { display: flex; }
-main.alt-on > section:not(#alt):not(#alt-s), main.alt-on > .foot ~ section:not(#alt), main.alt-on .hero > section { display: none; }
+main.alt-on #alt, main.alt-on #alt-s { display: flex; }
+main.alt-on > section, main.alt-on > .foot ~ section, main.alt-on .hero > section:not(#alt):not(#alt-s) { display: none; }
 </style>
 </head>
 <body>
@@ -488,7 +487,6 @@ main.alt-on > section:not(#alt):not(#alt-s), main.alt-on > .foot ~ section:not(#
 <div><div class="k">Feels like</div><div class="v" id="f-feel">&nbsp;</div></div>
 </div>
 </section>
-</div>
 
 <section id="alt-s" aria-labelledby="h-alt-s">
 <div class="sh"><h2 id="h-alt-s"><span id="alt-sh">Summary</span></h2></div>
@@ -505,6 +503,9 @@ main.alt-on > section:not(#alt):not(#alt-s), main.alt-on > .foot ~ section:not(#
 </div>
 <nav class="links" style="margin-top:40px"><a class="lk" id="alt-site" href="#" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n"></span><span class="lk-d">Lift status, tickets, trail map</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a></nav>
 </section>
+</div>
+
+
 
 <section aria-labelledby="h-cams">
 <div class="sh"><h2 id="h-cams">Webcams</h2></div>
