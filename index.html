@@ -211,6 +211,7 @@ a.rd:active { background: var(--well); }
 .rd-s { flex: none; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: var(--wn); }
 .rd-s i { width: 12px; height: 12px; border-radius: 50%; background: #1f8a4c; display: inline-block; }
 .rd-s.red i { background: #d03a2c; }
+.rd-s.amber i { background: #e0a100; }
 .rd-s.na i { background: var(--line); }
 .rd-s.na { color: var(--ink-2); }
 /* Source popup */
@@ -472,7 +473,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
 <h1 class="pop-t">Last<br>updated</h1>
 <h2 class="pop-h">Sources</h2>
 <div class="pop-rule"></div>
-<div class="spr"><div><div class="spr-k">Page</div><div class="spr-s">Refreshes when any source updates</div></div><div class="spr-v" id="u-page">…</div></div><div class="spr"><div><div class="spr-k">Conditions</div><div class="spr-s">Every 15 min</div></div><div class="spr-v" id="u-cond">…</div></div><div class="spr"><div><div class="spr-k">Webcams</div><div class="spr-s">Every 5 min</div></div><div class="spr-v">7:01 AM</div></div><div class="spr"><div><div class="spr-k">Forecast</div><div class="spr-s">Hourly, NOAA</div></div><div class="spr-v" id="u-fc">…</div></div><div class="spr"><div><div class="spr-k">Observed</div><div class="spr-s">Hourly, SNOTEL</div></div><div class="spr-v" id="u-obs">…</div></div>
+<div class="spr"><div><div class="spr-k">Page</div><div class="spr-s">Refreshes when any source updates</div></div><div class="spr-v" id="u-page">…</div></div><div class="spr"><div><div class="spr-k">Conditions</div><div class="spr-s">Every 15 min</div></div><div class="spr-v" id="u-cond">…</div></div><div class="spr" id="u-cams"><div><div class="spr-k">Webcams</div><div class="spr-s">Every 5 min</div></div><div class="spr-v">7:01 AM</div></div><div class="spr"><div><div class="spr-k">Forecast</div><div class="spr-s">Hourly, NOAA</div></div><div class="spr-v" id="u-fc">…</div></div><div class="spr"><div><div class="spr-k">Observed</div><div class="spr-s">Hourly, SNOTEL</div></div><div class="spr-v" id="u-obs">…</div></div>
 <ol class="pop-fn"><li>All times are Pacific Time, today.</li><li>Forecast time is when NOAA issued the grid forecast for the base area. Observed time is the latest station reading.</li></ol>
 </div>
 </div>
@@ -507,8 +508,9 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
 </section>
 
 <section id="alt" aria-labelledby="alt-h">
-<div class="sh"><h2 id="alt-h">Now</h2><span class="src-l plain" id="alt-upd"></span></div>
+<div class="sh"><h2 id="alt-h">Now</h2><button type="button" class="src-l" id="alt-upd" aria-haspopup="dialog"></button></div>
 <div class="now-temp" id="alt-temp">&nbsp;</div>
+<div class="now-cond" id="alt-cond"></div>
 <div class="facts">
 <div><div class="k">New snow, 24 hr</div><div class="v" id="alt-new">&nbsp;</div></div>
 <div><div class="k">Wind</div><div class="v" id="alt-wind">&nbsp;</div></div>
@@ -620,6 +622,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
   (function () {
     var pop = $("upd-pop");
     $("upd-open").addEventListener("click", function () { pop.hidden = false; });
+    $("alt-upd").addEventListener("click", function () { pop.hidden = false; });
     $("upd-close").addEventListener("click", function () { pop.hidden = true; });
     pop.addEventListener("click", function (e) { if (e.target === pop) pop.hidden = true; });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pop.hidden) pop.hidden = true; });
@@ -830,11 +833,13 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
 /* Live data: fetches /api/conditions and draws the numbers, charts and table. */
 (function () {
   var K = 1.5, H = 120 * K, W = 340, COL = W / 5;
+  window.__wxIcon = null;
   var ICON = {"sun": "<svg viewBox=\"0 0 16 16\" aria-label=\"12 PM\" role=\"img\"><circle cx=\"8\" cy=\"8\" r=\"3.2\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1\"/><path d=\"M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\"/></svg>", "moon": "<svg viewBox=\"0 0 16 16\" aria-label=\"12 AM\" role=\"img\"><path d=\"M12.5 10.2A5.2 5.2 0 0 1 5.8 3.5a5.2 5.2 0 1 0 6.7 6.7z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>", "chk": "<svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M2 6.5l2.6 2.6L10 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.85\"/></svg>", "warn": "<svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M6 10.5V2M2.6 5.4L6 2l3.4 3.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "snow": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path class=\"cloud\" d=\"M15 28a6.5 6.5 0 0 1-.9-12.9A10 10 0 0 1 33.6 13.4 7.3 7.3 0 0 1 35 28z\"/><g class=\"flake\"><path d=\"M11 33v10M6.7 35.5l8.6 5M15.3 35.5l-8.6 5\"/><path d=\"M24 36v10M19.7 38.5l8.6 5M28.3 38.5l-8.6 5\" transform=\"translate(0,-1)\"/><path d=\"M37 33v10M32.7 35.5l8.6 5M41.3 35.5l-8.6 5\"/></g></svg>", "cloud": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path class=\"cloud\" d=\"M15 34a6.5 6.5 0 0 1-.9-12.9A10 10 0 0 1 33.6 19.4 7.3 7.3 0 0 1 35 34z\"/></svg>", "rain": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path class=\"cloud\" d=\"M15 28a6.5 6.5 0 0 1-.9-12.9A10 10 0 0 1 33.6 13.4 7.3 7.3 0 0 1 35 28z\"/><g class=\"flake\"><path d=\"M13 34l-2 8M24 34l-2 8M35 34l-2 8\"/></g></svg>", "sun2": "", "clear": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><g class=\"flake\"><circle cx=\"24\" cy=\"24\" r=\"8\"/><path d=\"M24 6v6M24 36v6M6 24h6M36 24h6M11.3 11.3l4.2 4.2M32.5 32.5l4.2 4.2M11.3 36.7l4.2-4.2M32.5 15.5l4.2-4.2\"/></g></svg>"};
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function nice(max, steps) { for (var i = 0; i < steps.length; i++) if (steps[i] * 4 >= max) return steps[i]; return Math.ceil(max / 4 / 10) * 10; }
   function fmt(n) { return (Math.round(n * 10) / 10).toString(); }
+  window.__wxIcon = ICON;
   function tm(iso) { return iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) : 'n/a'; }
 
   function smooth(pts) {
@@ -1019,7 +1024,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
   (function roads() {
     var el = document.getElementById('roads'); if (!el) return;
     function row(r) {
-      var st = r.status === 'red' ? 'red' : r.status === 'green' ? '' : 'na', rs = r.reasons || [], closed = rs.some(function (x) { return x.indexOf('Closed') === 0; }), word = r.status === 'red' ? (closed ? 'Closed' : 'Delayed') : r.status === 'green' ? 'Open' : 'No data', pre = closed ? 'Closed: ' : 'Delay: ';
+      var st = r.status === 'red' ? ((r.reasons || []).some(function (x) { return x.indexOf('Closed') === 0; }) ? 'red' : 'amber') : r.status === 'green' ? '' : 'na', rs = r.reasons || [], closed = rs.some(function (x) { return x.indexOf('Closed') === 0; }), word = r.status === 'red' ? (closed ? 'Closed' : 'Delayed') : r.status === 'green' ? 'Open' : 'No data', pre = closed ? 'Closed: ' : 'Delay: ';
       return '<a class="rd" href="https://tripcheck.com" target="_blank" rel="noopener"><div class="rd-t"><div class="rd-n">' + esc(r.name) + '</div><div class="rd-d">' + esc(r.sub) + (r.status === 'red' && r.reasons && r.reasons.length ? ', ' + esc(rs.map(function (x) { return x.indexOf(pre) === 0 ? x.slice(pre.length) : x; }).join('. ')) : (r.status === 'green' && r.notes && r.notes.indexOf('Chains or traction tires required') >= 0 ? ', Chains or traction tires required' : '')) + '</div></div><div class="rd-r"><div class="rd-s ' + st + '"><i></i>' + word + '</div>' + '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg>' + '</div></a>';
     }
     function go() {
@@ -1061,7 +1066,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
   var order = ['meadows', 'timberline', 'bachelor', 'hoodoo', 'baker'];
   var names = { meadows: 'Meadows', timberline: 'Timberline', bachelor: 'Bachelor', hoodoo: 'Hoodoo', baker: 'Baker' };
   var elev = { meadows: '5,380', timberline: '5,380', bachelor: '5,680', hoodoo: '4,790', baker: '4,040' }; // elevation of the station each reading comes from
-  var data = {}, cur = 'meadows';
+  var data = {}, cur = 'meadows', fetchedAt = null;
   var fmt = function (n) { return String(Math.round(n * 10) / 10).replace(/\.0$/, ''); };
   function wind(m) { return m == null ? null : m < 5 ? 'calm' : m < 15 ? 'light wind' : m < 25 ? 'breezy' : 'windy'; }
   function tempOf(r) { var o = r.observed || {}, f = r.forecast || {}; return o.tempF != null ? o.tempF : f.tempF; }
@@ -1102,13 +1107,20 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
     var hasBase = !r || r.showBase; $('alt-bk').parentNode.style.visibility = hasBase ? '' : 'hidden';
     $('alt-base').textContent = o.depth != null ? Math.round(o.depth) + ' in' : '\u00a0';
     $('alt-wind').textContent = r && r.forecast && r.forecast.windMph != null ? r.forecast.windMph + ' mph' : '\u00a0';
-    $('alt-upd').textContent = o.at ? 'Updated ' + new Date(o.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) : '';
+    var T = function (iso) { return iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) : 'n/a'; };
+    var page = T(fetchedAt || o.at);
+    $('alt-upd').innerHTML = 'Updated <span>' + page + '</span>';
+    var ic = window.__wxIcon, cd = r && r.cond;
+    $('alt-cond').innerHTML = cd && ic ? '<span class="wx">' + ic[cd.kind === 'sun' ? 'clear' : cd.kind] + '</span>' + cd.text.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }) : '';
+    $('u-page').textContent = page; $('u-cond').textContent = page;
+    $('u-fc').textContent = T(r && r.forecastIssued); $('u-obs').textContent = T(o.at);
     var a = $('alt-site'); a.href = r && r.url ? r.url : '#'; a.querySelector('.lk-n').textContent = names[cur];
   }
   function apply() {
     var id = (location.hash || '').slice(1); cur = names[id] ? id : 'meadows';
     rname.textContent = names[cur]; main.classList.toggle('alt-on', cur !== 'meadows');
     if (foot) foot.textContent = cur === 'meadows' ? footAll : 'Not for safety or avalanche decisions.';
+    $('u-cams').style.display = cur === 'meadows' ? '' : 'none';
     drawAlt(); drawList(); setOpen(false); window.scrollTo(0, 0);
   }
   rsel.addEventListener('click', function (e) { e.stopPropagation(); setOpen(rlist.hidden); });
@@ -1122,7 +1134,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
   window.addEventListener('hashchange', apply);
   function load() {
     fetch('/api/resorts').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (!j || !j.resorts) return; j.resorts.forEach(function (r) { data[r.id] = r; }); drawList(); drawAlt();
+      if (!j || !j.resorts) return; fetchedAt = j.fetchedAt; j.resorts.forEach(function (r) { data[r.id] = r; }); drawList(); drawAlt();
     }).catch(function () {});
   }
   apply(); load(); setInterval(load, 15 * 60 * 1000);

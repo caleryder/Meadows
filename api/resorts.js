@@ -21,10 +21,12 @@ module.exports = async (req, res) => {
       }
       return { j: null, st: null };
     })();
-    const grid = get(`https://api.weather.gov/points/${rs.lat},${rs.lon}`).then((p) => get(p.properties.forecastGridData)).catch((e) => { errs.push('noaa: ' + (e.message || e)); return null; });
+    const pts = get(`https://api.weather.gov/points/${rs.lat},${rs.lon}`);
+    const grid = pts.then((p) => get(p.properties.forecastGridData)).catch((e) => { errs.push('noaa: ' + (e.message || e)); return null; });
+    const hourlyP = pts.then((p) => get(p.properties.forecastHourly)).catch(() => null);
     const meta = debug ? get(`${AWDB}/stations?stationTriplets=${encodeURIComponent(rs.stations.join(','))}`).catch((e) => String(e.message || e)) : null;
-    const [s, g, m] = await Promise.all([station, grid, meta]);
-    const p = pulse(rs, s.j, g, now);
+    const [s, g, m, hr] = await Promise.all([station, grid, meta, hourlyP]);
+    const p = pulse(rs, s.j, g, now, hr);
     return Object.assign(p, { station: s.st }, errs.length ? { errors: errs } : {}, debug ? { stationInfo: Array.isArray(m) ? m.map((x) => ({ t: x.stationTriplet, name: x.name, elev: x.elevation })) : m } : {});
   }));
   res.setHeader('Cache-Control', debug ? 'no-store' : 'public, s-maxage=900, stale-while-revalidate=3600');
