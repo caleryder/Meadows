@@ -430,11 +430,6 @@ a.rd:active { background: var(--well); }
 <button type="button" class="lk lk-btn" id="open-about"><span class="lk-t"><span class="lk-n">Base area details</span><span class="lk-d">How the area is defined and calculated</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></button>
 </div>
 <div>
-<h2>Text weight</h2>
-<input type="range" id="wn" min="200" max="600" step="100" value="400" aria-label="Text weight">
-<p class="sub" style="margin-top:8px"><span id="wn-val">400</span> (lighter to heavier)</p>
-</div>
-<div>
 <h2>Number font</h2>
 <div class="fdd" id="fdd"><button type="button" class="fsel" id="fbtn" aria-haspopup="listbox" aria-expanded="false"><span id="fcur">Default</span></button><div class="flist" id="flist" role="listbox" hidden><button type="button" class="fo" role="option" data-k="default" aria-selected="true"><span class="fo-n">Default</span><span class="fo-p" data-k="default">24° 33° 90%</span></button><button type="button" class="fo" role="option" data-k="retro" aria-selected="false"><span class="fo-n">Retro 3D</span><span class="fo-p" data-k="retro">24° 33° 90%</span></button></div></div>
 </div>
@@ -588,8 +583,6 @@ a.rd:active { background: var(--well); }
     pop.addEventListener("click", function (e) { if (e.target === pop) pop.hidden = true; });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pop.hidden) pop.hidden = true; });
   })();
-  var wn = $("wn");
-  wn.addEventListener("input", function () { root.style.setProperty("--w", wn.value); $("wn-val").textContent = wn.value; });
   paint();
 
   (function () {
