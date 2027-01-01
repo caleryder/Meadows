@@ -452,13 +452,13 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
 <ol class="steps"><li>One reference point at the base lodge, with a fixed elevation of 5,380 ft.</li><li>The NOAA forecast for the grid cell that contains that point, adjusted for the elevation difference.</li><li>Compared against the nearest SNOTEL readings to show forecast against observed.</li></ol></section>
 </div>
 </div>
-<div class="menu pg" id="about2" role="dialog" aria-modal="true" aria-label="How these numbers are measured" hidden>
+<div class="menu pg" id="about2" role="dialog" aria-modal="true" aria-label="Station details" hidden>
 <div class="menu-inner">
 <div class="menu-head"><button class="menu-btn" id="about2-back" type="button" aria-label="Back" style="margin:-10px 0 0 -10px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
-<h1 class="pg-t">How these numbers are measured</h1>
-<section><div class="sh"><h2>Stations</h2></div><div class="sp"><span>Timberline</span><span>Mt Hood Test Site, 5,380 ft</span></div><div class="sp"><span>Bachelor</span><span>Three Creeks Meadow, 5,680 ft</span></div><div class="sp"><span>Hoodoo</span><span>Hogg Pass, 4,790 ft</span></div><div class="sp"><span>Baker</span><span>Wells Creek, 4,040 ft</span></div></section>
+<h1 class="pg-t">Stations</h1>
+<section><div class="sh"><h2>Specifications</h2></div><div class="sp"><span>Timberline</span><span>Mt Hood Test Site, 5,380 ft</span></div><div class="sp"><span>Bachelor</span><span>Three Creeks Meadow, 5,680 ft</span></div><div class="sp"><span>Hoodoo</span><span>Hogg Pass, 4,790 ft</span></div><div class="sp"><span>Baker</span><span>Wells Creek, 4,040 ft</span></div></section>
 <section><div class="sh"><h2>How it is calculated</h2></div>
-<ol class="steps"><li>Temperature, new snow and base come from one SNOTEL station per resort. The elevation shown is that station's.</li><li>New snow is the gain in measured snow depth over the last 24 hours, so it can read a little low.</li><li>Bachelor's base is not shown, because its station sits about 1,800 ft below the upper mountain.</li><li>Wind and the summary come from the NOAA forecast at the resort's coordinates.</li></ol></section>
+<ol class="steps"><li>One SNOTEL station per resort provides temperature, new snow and base, at the elevation shown.</li><li>New snow is the 24-hour gain in measured snow depth, which can read a little low.</li><li>Bachelor's base is hidden, because its station sits about 1,800 ft below the upper mountain.</li><li>Wind and the summary come from the NOAA forecast at the resort's coordinates.</li></ol></section>
 </div>
 </div>
 <div class="pop" id="upd-pop" role="dialog" aria-modal="true" aria-label="Update details" hidden>
@@ -568,7 +568,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
 <a class="lk" href="https://nwac.us" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n">Avalanche forecast</span><span class="lk-d">NWAC mountain weather and avalanche</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
 <a class="lk" href="https://forecast.weather.gov/zipcity.php?inputstring=97028" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n">NOAA forecast</span><span class="lk-d">Point forecast for the base area</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
 <a class="lk" href="https://thegorgeismygym.com/forecast/#snow-forecast" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n">Temira's forecast</span><span class="lk-d">World-famous local weather report</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
-<button type="button" class="lk lk-btn" id="open-about"><span class="lk-t"><span class="lk-n">Base area details</span><span class="lk-d">How the area is defined and calculated</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></button>
+<button type="button" class="lk lk-btn" id="open-about"><span class="lk-t"><span class="lk-n">Base area details</span><span class="lk-d">Where the readings come from</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></button>
 </nav>
 </section>
 
@@ -576,7 +576,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
 <div class="sh"><h2 id="h-alt-l">Links</h2></div>
 <nav class="links">
 <a class="lk" id="alt-site" href="#" target="_blank" rel="noopener"><span class="lk-t"><span class="lk-n"></span><span class="lk-d">Lift status, tickets, trail map</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></a>
-<button type="button" class="lk lk-btn" id="open-about2"><span class="lk-t"><span class="lk-n">How these numbers are measured</span><span class="lk-d">Stations and calculations</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></button>
+<button type="button" class="lk lk-btn" id="open-about2"><span class="lk-t"><span class="lk-n">Station details</span><span class="lk-d">Where the readings come from</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/></svg></button>
 </nav>
 </section>
 
