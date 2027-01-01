@@ -1070,7 +1070,7 @@ main.alt-on > section:not(#alt-l), main.alt-on > .foot ~ section, main.alt-on .h
   var order = ['meadows', 'timberline', 'skibowl', 'bachelor', 'hoodoo', 'baker'];
   var names = { meadows: 'Meadows', timberline: 'Timberline', skibowl: 'Ski Bowl', bachelor: 'Bachelor', hoodoo: 'Hoodoo', baker: 'Baker' };
   var elev = { meadows: '5,380', timberline: '5,380', skibowl: '4,070', bachelor: '5,680', hoodoo: '4,790', baker: '4,040' }; // elevation of the station each reading comes from
-  var data = {}, cur = 'meadows', fetchedAt = null, photos = { bachelor: 'img/bachelor.jpg', timberline: 'img/timberline.jpg', skibowl: 'img/skibowl.jpg', hoodoo: 'img/hoodoo.jpg' }, photoX = { timberline: '88%', skibowl: '100%', hoodoo: '100%' };
+  var data = {}, cur = 'meadows', fetchedAt = null, photos = { bachelor: 'img/bachelor.jpg', timberline: 'img/timberline.jpg', skibowl: 'img/skibowl.jpg', hoodoo: 'img/hoodoo.jpg', baker: 'img/baker.jpg' }, photoX = { timberline: '88%', skibowl: '100%', hoodoo: '100%' };
   var fmt = function (n) { return String(Math.round(n * 10) / 10).replace(/\.0$/, ''); };
   function wind(m) { return m == null ? null : m < 5 ? 'calm' : m < 15 ? 'light wind' : m < 25 ? 'breezy' : 'windy'; }
   function tempOf(r) { var o = r.observed || {}, f = r.forecast || {}; return o.tempF != null ? o.tempF : f.tempF; }
