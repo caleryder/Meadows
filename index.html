@@ -390,12 +390,13 @@ a.rd:active { background: var(--well); }
 .rsel svg { width: 16px; height: 16px; flex: none; }
 .rlist { position: absolute; z-index: 15; left: 0; top: calc(100% + 12px); width: min(340px, calc(100vw - 44px)); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--panel); color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 400; box-shadow: 0 12px 32px rgba(0,0,0,.18); }
 .rlist[hidden] { display: none; }
-.ro { font: inherit; display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 14px 16px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; text-align: left; }
+.ro { font: inherit; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; text-align: left; }
 .ro:last-child { border-bottom: 0; }
+.ro-x { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
 .ro-t { display: flex; align-items: baseline; gap: 10px; }
 .ro-n { font-size: 16px; font-weight: 600; }
 .ro-e { font-size: 13px; color: var(--ink-2); }
-.ro-h { margin-left: auto; font-size: 24px; line-height: 1; align-self: center; }
+.ro-h { flex: none; font-size: 40px; line-height: 1; margin-right: -8px; }
 .ro-l { font-size: 13px; line-height: 1.35; color: var(--ink-2); }
 .ro[aria-selected="true"] .ro-n { color: var(--acc-ink, #c2410c); }
 .src-l.plain { text-decoration: none; }
@@ -1033,10 +1034,10 @@ main.alt-on > section:not(#alt), main.alt-on > .foot ~ section:not(#alt), main.a
   function tempOf(r) { var o = r.observed || {}, f = r.forecast || {}; return o.tempF != null ? o.tempF : f.tempF; }
   function line(r) {
     var o = r.observed || {}, f = r.forecast || {}, p = [], t = tempOf(r), w = wind(f.windMph);
-    if (o.snow24 != null) p.push(fmt(o.snow24) + ' in new in 24 hr');
+    if (o.snow24 != null) p.push(fmt(o.snow24) + '\u00a0in\u00a0new\u00a0in\u00a024\u00a0hr');
     if (t != null) p.push(Math.round(t) + '\u00b0F');
     if (w) p.push(w);
-    if (r.showBase && o.depth != null) p.push(Math.round(o.depth) + ' in base');
+    if (r.showBase && o.depth != null) p.push(Math.round(o.depth) + '\u00a0in\u00a0base');
     return p.join(', ');
   }
   function drawList() {
@@ -1045,13 +1046,15 @@ main.alt-on > section:not(#alt), main.alt-on > .foot ~ section:not(#alt), main.a
       if (id === cur) return;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'ro'; b.setAttribute('role', 'option'); b.dataset.id = id;
       b.setAttribute('aria-selected', 'false');
+      var x = document.createElement('span'); x.className = 'ro-x';
       var t = document.createElement('span'); t.className = 'ro-t';
       var n = document.createElement('span'); n.className = 'ro-n'; n.textContent = names[id]; t.appendChild(n);
       var e = document.createElement('span'); e.className = 'ro-e'; e.textContent = elev[id] + ' ft'; t.appendChild(e);
-      var h = document.createElement('span'); h.className = 'ro-h'; h.setAttribute('aria-hidden', 'true'); h.textContent = '\ud83e\udd19'; t.appendChild(h);
-      b.appendChild(t);
+      x.appendChild(t);
       var l = data[id] ? line(data[id]) : '';
-      if (l) { var d = document.createElement('span'); d.className = 'ro-l'; d.textContent = l; b.appendChild(d); }
+      if (l) { var d = document.createElement('span'); d.className = 'ro-l'; d.textContent = l; x.appendChild(d); }
+      b.appendChild(x);
+      var h = document.createElement('span'); h.className = 'ro-h'; h.setAttribute('aria-hidden', 'true'); h.textContent = '\ud83e\udd19'; b.appendChild(h);
       rlist.appendChild(b);
     });
   }
